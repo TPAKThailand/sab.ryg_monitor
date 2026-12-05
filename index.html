@@ -337,6 +337,45 @@ tbody tr.clickable:hover{box-shadow:inset 3px 0 0 var(--green)}
 .btn.primary{background:#C25A0A;border-color:#C25A0A}
 .btn.primary:hover{background:#9C4708;border-color:#9C4708}
 .page-head .eyebrow{color:#C25A0A}
+/* DEDS: 4 มิติ */
+.dim-card{text-align:left;cursor:pointer;border:1px solid var(--line);background:var(--card);font:inherit}
+.dim-card.selected{outline:2px solid #E8730F;outline-offset:-2px}
+.dim-sev{display:flex;gap:6px;margin-top:8px}.dim-sev .chip{min-width:34px;justify-content:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:13px;padding:6px 12px;border:0;background:transparent;cursor:pointer;color:var(--muted)}
+.seg button.active{background:#FFEBD9;color:#9C4708;font-weight:600}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.crit{background:var(--crit)}
+.mt1{margin-top:8px}
+.pbar{position:relative}.tmark{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.55}
+/* แถบบนแบบย่อ: ตัวกรองแบบป๊อปอัป */
+.topbar{flex-wrap:nowrap}
+.fpop-wrap{position:relative}
+.fbtn{white-space:nowrap;display:inline-flex;align-items:center;gap:7px;font-weight:600}
+.fcount{background:#C25A0A;color:#fff;border-radius:10px;font-size:.72rem;padding:0 7px;line-height:18px}
+.fpop,.xmenu{position:absolute;top:calc(100% + 8px);background:var(--card);border:1px solid var(--line);border-radius:12px;
+  box-shadow:0 14px 40px -12px rgba(60,40,20,.28);z-index:60;display:none}
+.fpop{left:0;width:min(560px,calc(100vw - 32px));padding:14px 16px}
+.fpop.show,.xmenu.show{display:block}
+.fpop-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.btn.sm{padding:2px 8px}
+.fpop-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:.78rem;color:var(--muted)}
+.fld select,.fld input{font:inherit;font-size:.88rem;color:var(--ink);border:1px solid var(--line-strong);border-radius:8px;padding:6px 8px;background:var(--card);width:100%;min-width:0}
+.fld select:focus,.fld input:focus{outline:none;border-color:#C25A0A;box-shadow:0 0 0 2.5px #FFEBD9}
+.drange{display:flex;align-items:center;gap:6px}.drange span{color:var(--faint)}
+.fpop-foot{display:flex;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.fchips{display:flex;gap:6px;flex-wrap:nowrap;overflow:hidden;min-width:0}
+.fchip{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;background:#FFEBD9;color:#9C4708;border-radius:16px;padding:3px 4px 3px 10px;font-size:.8rem;max-width:240px}
+.fchip span{overflow:hidden;text-overflow:ellipsis}
+.fchip button{border:0;background:transparent;color:inherit;cursor:pointer;border-radius:50%;width:18px;height:18px;line-height:16px;padding:0}
+.fchip button:hover{background:rgba(156,71,8,.15)}
+.fchips .none{font-size:.8rem;color:var(--faint);white-space:nowrap}
+.xmenu{right:0;width:280px;padding:6px}
+.xmenu button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;text-align:left;border:0;background:transparent;border-radius:8px;padding:8px 10px;cursor:pointer;font:inherit;color:var(--ink)}
+.xmenu button:hover{background:#FDEFE2}
+.xmenu b{font-size:.88rem;font-weight:600}.xmenu span{font-size:.74rem;color:var(--muted)}
+@media(max-width:640px){.fpop-grid{grid-template-columns:1fr}.fchips{display:none}}
 </style>
 </head>
 <body>
@@ -423,15 +462,34 @@ tbody tr.clickable:hover{box-shadow:inset 3px 0 0 var(--green)}
 
   <main class="main">
     <div class="topbar" id="topbar" style="display:none">
-      <div class="filter"><label>โรงเรียน</label><select id="fSchool"><option value="">ทั้งหมด</option></select></div>
-      <div class="filter"><label>ผู้สัมภาษณ์</label><select id="fStaff"><option value="">ทั้งหมด</option></select></div>
-      <div class="filter"><label>ตั้งแต่</label><input type="date" id="fFrom"></div>
-      <div class="filter"><label>ถึง</label><input type="date" id="fTo"></div>
-      <button class="btn ghost" id="btnClearF">ล้างตัวกรอง</button>
+      <div class="fpop-wrap">
+        <button class="btn fbtn" id="btnFilter" aria-haspopup="dialog" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M6 12h12M10 19h4"/></svg>
+          ตัวกรอง<span class="fcount" id="fCount" hidden>0</span></button>
+        <div class="fpop" id="filterPop" role="dialog" aria-label="ตัวกรอง">
+          <div class="fpop-head"><b>ตัวกรอง</b><button class="btn ghost sm" id="btnFilterClose" aria-label="ปิด">✕</button></div>
+          <div class="fpop-grid">
+            <label class="fld"><span>โรงเรียน</span><select id="fSchool"><option value="">ทั้งหมด</option></select></label>
+            <label class="fld"><span>ผู้สัมภาษณ์</span><select id="fStaff"><option value="">ทั้งหมด</option></select></label>
+            <label class="fld"><span>ระดับชั้น</span><select id="fGrade"><option value="">ทั้งหมด</option></select></label>
+            <label class="fld"><span>มิติคุณภาพข้อมูล</span><select id="fDim"><option value="">ทุกมิติ</option><option value="comp">Completeness · ความครบถ้วน</option><option value="cons">Consistency · ความสอดคล้อง</option><option value="acc">Accuracy · ความถูกต้อง</option><option value="valid">Validity · ความสมเหตุสมผล</option></select></label>
+            <label class="fld"><span>ระดับความรุนแรง</span><select id="fSev"><option value="">ทุกระดับ</option><option value="crit">Critical · ตรวจด่วน</option><option value="warn">Major · ควรตรวจสอบ</option><option value="watch">Warning · เฝ้าระวัง</option></select></label>
+            <div class="fld"><span>ช่วงวันที่เก็บข้อมูล</span><div class="drange"><input type="date" id="fFrom" aria-label="ตั้งแต่"><span>–</span><input type="date" id="fTo" aria-label="ถึง"></div></div>
+          </div>
+          <div class="fpop-foot"><button class="btn ghost" id="btnClearF">ล้างตัวกรอง</button><button class="btn primary" id="btnFilterDone">เสร็จ</button></div>
+        </div>
+      </div>
+      <div class="fchips" id="fChips"></div>
       <div class="top-spacer"></div>
       <button class="btn ghost" id="btnGloss">อภิธานศัพท์</button>
-      <button class="btn ghost" id="btnPdf">รายงานสรุป PDF</button>
-      <button class="btn" id="btnExport">ส่งออก CSV</button>
+      <div class="fpop-wrap">
+        <button class="btn primary" id="btnExpMenu" aria-haspopup="menu" aria-expanded="false">ส่งออก ▾</button>
+        <div class="xmenu" id="expMenu" role="menu">
+          <button role="menuitem" id="btnExport"><b>รายการปัญหา (Excel)</b><span>หนึ่งแถวต่อหนึ่งปัญหา ให้ Supervisor กรอกผลตรวจ</span></button>
+          <button role="menuitem" id="btnPdf"><b>รายงานสรุป PDF</b><span>สรุปสำหรับพิมพ์หรือแนบรายงาน</span></button>
+          <button role="menuitem" id="btnExportCsv"><b>CSV</b><span>รายการที่ต้องตรวจแบบเดิม</span></button>
+        </div>
+      </div>
     </div>
     <div id="filterNote" class="filter-note" style="display:none"></div>
 
@@ -469,6 +527,14 @@ tbody tr.clickable:hover{box-shadow:inset 3px 0 0 var(--green)}
         <div class="page-head"><div class="eyebrow">ภาพรวม</div><h1 class="page-title">สถานะคุณภาพข้อมูล</h1>
           <p class="page-desc">สรุปเคสที่เก็บได้และสัญญาณที่พบตามตัวกรองปัจจุบัน</p></div>
         <div class="grid g4" id="ovKpis"></div>
+        <div class="card mt2"><div class="card-h"><h3>ผลการตรวจคุณภาพข้อมูล 4 มิติ</h3><span class="small" style="margin-left:auto">ร้อยละของเคสที่ไม่พบสัญญาณในมิตินั้น · กดการ์ดเพื่อกรองทุกหน้าตามมิติ</span></div>
+          <div class="grid g4" id="ovDims"></div>
+          <div class="seg mt2" id="ovDimBy"><button data-by="school">รายโรงเรียน</button><button data-by="grade">รายชั้น</button><button data-by="staff">รายผู้สัมภาษณ์</button></div>
+          <div class="tbl-wrap mt1" id="ovDimTable"></div>
+          <h4 style="margin:18px 0 6px">ความครบถ้วนของตัวแปรสำคัญ</h4>
+          <p class="small" style="margin:0 0 6px">ร้อยละของเคสที่มีข้อมูลครบในแต่ละส่วน · เคสที่ไม่เข้าเงื่อนไขอายุหรือข้ามข้อตามเงื่อนไขไม่นับเป็นข้อมูลขาด</p>
+          <div class="tbl-wrap" id="ovKeyVar"></div>
+          <p class="small mt1">Accuracy คิดจากหน่วยวัด การวัดซ้ำ และสถานะการตรวจยืนยันในไฟล์ — การเทียบกับทะเบียนนักเรียน/โรงเรียน/ผู้สัมภาษณ์ และ Thai Health Survey ยังไม่รวมในตัวเลขนี้</p></div>
         <div class="grid g2 mt2">
           <div class="card"><div class="card-h"><h3>เก็บข้อมูลรายวัน</h3></div><div id="ovDaily"></div></div>
           <div class="card"><div class="card-h"><h3>รายโรงเรียน</h3></div><div id="ovSchool"></div></div>
@@ -610,6 +676,10 @@ tbody tr.clickable:hover{box-shadow:inset 3px 0 0 var(--green)}
         <div class="toolrow"><button class="btn primary" id="btnRecalc">คำนวณใหม่</button><button class="btn" id="btnReset">คืนค่าเริ่มต้น</button></div>
         <div class="tbl-wrap" id="setTable" style="max-height:none"></div>
         <div class="card mt2"><div class="card-h"><h3>เกณฑ์อื่น</h3></div><div id="setMisc"></div></div>
+        <div class="card mt2"><div class="card-h"><h3>เป้าหมายจำนวนตัวอย่างรายโรงเรียน</h3></div>
+          <p class="small" style="margin:0 0 8px">บรรทัดละหนึ่งโรงเรียน: ชื่อโรงเรียน แท็บหรือจุลภาค แล้วตามด้วยจำนวนเป้าหมาย (วางจาก Excel สองคอลัมน์ได้) · ชื่อต้องตรงกับในไฟล์ export · บันทึกไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น</p>
+          <textarea id="setTargets" rows="8" style="width:100%;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:8px"></textarea>
+          <div class="toolrow mt1"><button class="btn primary" id="btnSaveTargets">บันทึกเป้าหมาย</button><span class="small" id="targetNote"></span></div></div>
       </section>
 
     </div>
@@ -658,21 +728,21 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
    ══════════════════════════════════════════════════════════════ */
 const PA_ITEMS = [
   {n:1,  label:'ช่วงเช้าก่อนมาโรงเรียน',        ceil:120, maxDays:5, place:'home'},
-  {n:2,  label:'เดินทางมาโรงเรียน',             ceil:60,  maxDays:5, place:'travel'},
-  {n:3,  label:'ก่อนเข้าแถวเคารพธงชาติ',        ceil:45,  maxDays:5, place:'school'},
+  {n:2,  label:'เดินทางมาโรงเรียน',             ceil:120, maxDays:5, place:'travel'},
+  {n:3,  label:'ก่อนเข้าแถวเคารพธงชาติ',        ceil:90,  maxDays:5, place:'school'},
   {n:4,  label:'ช่วงเข้าแถวเคารพธงชาติ',        ceil:30,  maxDays:5, place:'school'},
-  {n:5,  label:'ระหว่างเวลาเรียน',              ceil:60,  maxDays:5, place:'school'},
-  {n:6,  label:'พักย่อย เช้า/บ่าย',             ceil:30,  maxDays:5, place:'school'},
-  {n:7,  label:'พักกลางวัน',                    ceil:60,  maxDays:5, place:'school'},
-  {n:8,  label:'เลิกเรียนก่อนกลับบ้าน',         ceil:120, maxDays:5, place:'school'},
-  {n:9,  label:'เดินทางกลับบ้าน',               ceil:60,  maxDays:5, place:'travel'},
+  {n:5,  label:'ระหว่างเวลาเรียน',              ceil:120, maxDays:5, place:'school'},
+  {n:6,  label:'พักย่อย เช้า/บ่าย',             ceil:60,  maxDays:5, place:'school'},
+  {n:7,  label:'พักกลางวัน',                    ceil:90,  maxDays:5, place:'school'},
+  {n:8,  label:'เลิกเรียนก่อนกลับบ้าน',         ceil:180, maxDays:5, place:'school'},
+  {n:9,  label:'เดินทางกลับบ้าน',               ceil:120, maxDays:5, place:'travel'},
   {n:10, label:'เย็นและค่ำ ก่อนเข้านอน',        ceil:240, maxDays:5, place:'home'},
-  {n:11, label:'วิชาพลศึกษา',                   ceil:60,  maxDays:2, place:'school'},
-  {n:12, label:'ลูกเสือ · เนตรนารี · ยุวกาชาด', ceil:120, maxDays:1, place:'school'},
-  {n:13, label:'เกษตร · คหกรรม · ช่างพื้นฐาน',  ceil:120, maxDays:3, place:'school'},
-  {n:14, label:'ชมรม · กีฬาที่โรงเรียนจัด',     ceil:120, maxDays:5, place:'school'},
-  {n:15, label:'เรียนพิเศษกีฬา',                ceil:180, maxDays:7, place:'out'},
-  {n:16, label:'งานพิเศษ · อาสาสมัคร',          ceil:240, maxDays:7, place:'out'},
+  {n:11, label:'วิชาพลศึกษา',                   ceil:120, maxDays:5, place:'school'},
+  {n:12, label:'ลูกเสือ · เนตรนารี · ยุวกาชาด', ceil:180, maxDays:5, place:'school'},
+  {n:13, label:'เกษตร · คหกรรม · ช่างพื้นฐาน',  ceil:180, maxDays:5, place:'school'},
+  {n:14, label:'ชมรม · กีฬาที่โรงเรียนจัด',     ceil:180, maxDays:5, place:'school'},
+  {n:15, label:'เรียนพิเศษกีฬา',                ceil:240, maxDays:7, place:'out'},
+  {n:16, label:'งานพิเศษ · อาสาสมัคร',          ceil:480, maxDays:7, place:'out'},
   {n:17, label:'วันหยุด เสาร์–อาทิตย์',         ceil:480, maxDays:2, place:'weekend'},
 ];
 const DEFAULT_CEIL = PA_ITEMS.map(i=>({n:i.n, ceil:i.ceil, maxDays:i.maxDays}));
@@ -693,7 +763,7 @@ const MISC = {
   durCritPct:     {v:40,   label:'เวลาสัมภาษณ์ที่ถือว่าเร็วผิดปกติ (% ของมัธยฐานทีม)', hint:'ต่ำกว่า = T1'},
   durWarnPct:     {v:60,   label:'เวลาสัมภาษณ์ที่เริ่มเฝ้าระวัง (% ของมัธยฐานทีม)',    hint:'ต่ำกว่า = T2'},
   durLongMin:     {v:120,  label:'เวลาสัมภาษณ์ที่ถือว่ายาวผิดปกติ (นาที)',            hint:'เกิน = T3'},
-  sleepMinH:      {v:4,    label:'ระยะเวลานอนขั้นต่ำที่เป็นไปได้ (ชั่วโมง)',      hint:'ต่ำกว่า = S6'},
+  sleepMinH:      {v:6,    label:'ระยะเวลานอนขั้นต่ำที่เป็นไปได้ (ชั่วโมง)',      hint:'ต่ำกว่า = S6'},
   sleepMaxH:      {v:14,   label:'ระยะเวลานอนสูงสุดที่เป็นไปได้ (ชั่วโมง)',       hint:'เกิน = S6'},
   verifyStaleDays:{v:3,    label:'จำนวนวันที่เคสค้างได้ก่อนถือว่ายังไม่เริ่มตรวจ',   hint:'เกิน = V3'},
   fixStaleDays:   {v:7,    label:'จำนวนวันที่รอเจ้าของชี้แจงได้ก่อนถือว่าค้าง',      hint:'เกิน = V2'},
@@ -723,6 +793,20 @@ const MISC_DEFAULT = JSON.parse(JSON.stringify(MISC));
    fix  : onsite แก้ที่โรงเรียน / sameweek ตามกลับภายในสัปดาห์ / office แก้ที่สำนักงาน
    ══════════════════════════════════════════════════════════════ */
 const SEV_TH = {crit:'ตรวจด่วน', warn:'ควรตรวจสอบ', watch:'เฝ้าระวัง'};
+const SEV_EN = {crit:'Critical', warn:'Major', watch:'Warning'};
+/* 4 มิติคุณภาพข้อมูลตามข้อเสนอ DEDS */
+const DIM_TH = {comp:'ความครบถ้วน', cons:'ความสอดคล้อง', acc:'ความถูกต้อง', valid:'ความสมเหตุสมผล'};
+const DIM_EN = {comp:'Completeness', cons:'Consistency', acc:'Accuracy', valid:'Validity'};
+const DIM_CODES = {
+  comp : ['I9','I10','I11','P2','P3','P8','S10','S12','S14','S20','X1','X3','X4','Q6','Q11','N1','H2'],
+  cons : ['I5','I6','I7','P1','P9','P11','P13','P14','P21','P22','P23','S11','S16','S17','S18','S19',
+          'X2','X5','X8','X9','X10','X11','Q4','Q5','N2','N5','N6'],
+  acc  : ['H1','H3','H4','H5','H8','S15','P19','V1','V2','V3','V4','V5','V6','Z10'],
+  valid: ['I4','P4','P5','P10','P15','P16','P20','D1','D2','D3','D4','S1','S2','S3','S4','S5','S6','S7','S8','S9','S13',
+          'X6','X7','Q1','Q2','Q3','Q8','Q10','N3','N4','N7','H6','H7',
+          'T1','T2','T3','T7','T8','T9','Z2','Z3','Z4','Z6','Z7','Z8','Z9','Z11'],
+};
+const DIM_OF = {}; Object.entries(DIM_CODES).forEach(([d,cs])=>cs.forEach(c=>DIM_OF[c]=d));
 const SEV_ORDER = {crit:3, warn:2, watch:1};
 const FIX_TH = {onsite:'แก้ที่โรงเรียน', sameweek:'ตามกลับภายในสัปดาห์', office:'แก้ที่สำนักงาน'};
 
@@ -760,8 +844,8 @@ P2:{page:'paw',sev:'crit',fix:'onsite',name:'ตอบ "มี" แต่ขา�
 P3:{page:'paw',sev:'crit',fix:'onsite',name:'ตอบ "มี" แต่ไม่ระบุระดับความเหนื่อย',
     mean:'ไม่ได้ติ๊กระดับความเหนื่อยเลยทั้งสามระดับ ทำให้จัดประเภทเป็นกิจกรรมเบา/ปานกลาง/หนักไม่ได้ และคำนวณ MVPA ไม่ได้',
     act:'ถามซ้ำโดยใช้คำถามมาตรฐาน "ตอนที่ทำกิจกรรมนั้น น้องรู้สึกอย่างไร" แล้วบันทึกให้ครบ'},
-P4:{page:'paw',sev:'crit',fix:'onsite',name:'นาทีเกินหน้าต่างเวลาจริงของช่วงนั้น',
-    mean:'จำนวนนาทีที่รายงานมากกว่าเวลาที่ช่วงเวลานั้นมีอยู่จริง เช่น กิจกรรมช่วงพักย่อยนานกว่าเวลาพักย่อย หรือคาบพลศึกษายาวเกินคาบเรียน',
+P4:{page:'paw',sev:'warn',fix:'onsite',name:'นาทีเกินเกณฑ์แจ้งเตือนของช่วงนั้น',
+    mean:'จำนวนนาทีต่อวันมากกว่าเกณฑ์แจ้งเตือนของช่วงนั้น (ตามตาราง Validation Rules ของทีม M&E) เป็นค่าที่ผิดปกติแต่ยังอาจเป็นจริงได้ ไม่ใช่เกณฑ์ตัดข้อมูลทิ้ง',
     act:'สอบทานกับนักเรียนว่าเข้าใจคำถามถูกหรือไม่ ระวังการรายงานเวลาสะสมทั้งสัปดาห์แทนที่จะเป็นต่อวัน'},
 P5:{page:'paw',sev:'crit',fix:'onsite',name:'จำนวนวันเกินที่เป็นไปได้',
     mean:'จำนวนวันต่อสัปดาห์มากกว่าที่ตารางเรียนหรือปฏิทินอนุญาต เช่น กิจกรรมวันหยุดมากกว่า 2 วัน หรือคาบพลศึกษามากกว่าที่หลักสูตรกำหนด',
@@ -866,9 +950,6 @@ Q5:{page:'na',sev:'crit',fix:'office',name:'ตอบชุดคำถามโ
 Q6:{page:'na',sev:'warn',fix:'onsite',name:'ไม่มีคำตอบส่วนโซเดียมเลย',
     mean:'ไม่พบคำตอบในชุดคำถามโซเดียมชุดใดเลย ทำให้ขาดข้อมูลตัวชี้วัดผลกระทบด้านการบริโภคเกลือ',
     act:'เก็บส่วนนี้เพิ่ม หรือตรวจว่าอายุของนักเรียนตกนอกช่วงที่มีชุดคำถามรองรับ'},
-Q7:{page:'na',sev:'warn',fix:'office',name:'อายุ 15–17 ปี ยังไม่มีชุดคำถามรองรับ',
-    mean:'แบบสอบถามมีชุดโซเดียมเฉพาะช่วง 6–9 และ 10–14 ปี นักเรียนอายุ 15 ปีขึ้นไปจึงไม่มีคำถามให้ตอบ',
-    act:'เป็นช่องว่างของเครื่องมือ ไม่ใช่ความผิดของทีมสนาม — ต้องเพิ่มชุดคำถามก่อนเก็บในโรงเรียนที่มีชั้นมัธยม'},
 Q8:{page:'na',sev:'watch',fix:'sameweek',name:'ตารางความถี่อาหาร ตอบค่าเดียวกันทุกแถว',
     mean:'ห้าแถวของคำถามความถี่การกินอาหารถูกตอบด้วยค่าเดียวกันหมด',
     act:'อ่านตัวเลือกให้ครบทีละแถว โดยเฉพาะแถว "อาหารปรุงเองที่บ้าน" ที่มักต่างจากแถวอื่น'},
@@ -893,7 +974,7 @@ S17:{page:'screen',sev:'crit',fix:'office',name:'ข้อ 19 ติ๊ก "ไ�
     mean:'เลือกว่าไม่มีการใช้หน้าจอ แต่ยังมีค่าเวลาค้างอยู่ หรือติ๊ก "ไม่มี" พร้อมกับตัวเลือกอื่น',
     act:'ตั้งตัวเลือก "ไม่มี" ให้เป็น exclusive option ใน LimeSurvey และล้างค่าที่ค้างก่อนวิเคราะห์'},
 S6:{page:'screen',sev:'warn',fix:'onsite',name:'ระยะเวลานอนหลับผิดปกติ',
-    mean:'เวลานอนที่คำนวณจากเวลาเข้านอนถึงเวลาตื่นอยู่นอกช่วง 4 ถึง 14 ชั่วโมง มักเกิดจากกรอกเวลาสลับ AM กับ PM หรือสลับช่องเข้านอนกับตื่นนอน',
+    mean:'เวลานอนที่คำนวณจากเวลาเข้านอนถึงเวลาตื่นอยู่นอกช่วง 6 ถึง 14 ชั่วโมง (ค่าเริ่มต้น ปรับได้ในหน้าเกณฑ์) มักเกิดจากกรอกเวลาสลับ AM กับ PM หรือสลับช่องเข้านอนกับตื่นนอน',
     act:'ถามซ้ำโดยให้ระบุเป็นเวลานาฬิกาที่ชัดเจน แล้วตรวจว่าเวลาเข้านอนอยู่ช่วงกลางคืนและเวลาตื่นอยู่ช่วงเช้า'},
 S7:{page:'screen',sev:'watch',fix:'onsite',name:'เวลาเข้านอนผิดปกติ',
     mean:'เวลาเข้านอนอยู่นอกช่วงที่พบทั่วไปของนักเรียน คือก่อนหกโมงเย็นหรือหลังตีสาม',
@@ -1025,6 +1106,46 @@ Z4:{page:'staff',sev:'warn',fix:'office',name:'ค่าเฉลี่ยกิ
 Z6:{page:'staff',sev:'watch',fix:'office',name:'สัดส่วนเคสที่พบสัญญาณสูง',
     mean:'มากกว่าร้อยละ 40 ของเคสที่ผู้สัมภาษณ์คนนี้เก็บ มีสัญญาณอย่างน้อยหนึ่งอย่าง',
     act:'เริ่มจากดูว่าเป็นสัญญาณประเภทเดียวซ้ำ ๆ หรือไม่ ถ้าใช่ มักแก้ได้ด้วยการอธิบายคำถามข้อนั้นใหม่'},
+/* ── เพิ่มตามข้อเสนอ DEDS (ระยอง) ─────────── */
+P20:{page:'paw',sev:'crit',fix:'onsite',name:'จำนวนวัน/นาทีผิดรูปแบบ',
+    mean:'จำนวนวันติดลบหรือไม่ใช่จำนวนเต็ม หรือจำนวนนาทีติดลบหรือเกิน 1,440 นาทีต่อวัน ซึ่งเป็นไปไม่ได้ในทุกกรณี',
+    act:'ถามนักเรียนใหม่แล้วกรอกจำนวนวันเป็นจำนวนเต็ม และนาทีเป็นเวลาต่อหนึ่งวันที่ทำกิจกรรม'},
+P21:{page:'paw',sev:'crit',fix:'onsite',name:'ตอบ "มี" แต่จำนวนวันหรือนาทีเป็น 0',
+    mean:'ระบุว่ามีกิจกรรมในช่วงนั้น แต่กรอกจำนวนวันหรือนาทีเป็นศูนย์ คำตอบจึงขัดกันเอง',
+    act:'ถามซ้ำว่ามีกิจกรรมจริงหรือไม่ ถ้าไม่มีให้เปลี่ยนเป็น "ไม่มี" ถ้ามีให้กรอกจำนวนวันและนาทีให้ถูกต้อง'},
+P22:{page:'paw',sev:'crit',fix:'onsite',name:'ตอบ "ไม่มี" แต่ติ๊กระดับความเหนื่อย',
+    mean:'ระบุว่าไม่มีกิจกรรมในช่วงนั้น แต่ยังมีการเลือกระดับความเหนื่อยค้างอยู่',
+    act:'ถามซ้ำว่ามีกิจกรรมหรือไม่ แล้วล้างระดับความเหนื่อยออก หรือเปลี่ยนคำตอบเป็น "มี" พร้อมกรอกวันและนาที'},
+P23:{page:'paw',sev:'watch',fix:'onsite',name:'อาจนับกิจกรรมซ้ำสองข้อ',
+    mean:'ข้อ 5 (ระหว่างเรียน) กับข้อ 11 (พลศึกษา) หรือข้อ 8 (หลังเลิกเรียน) กับข้อ 14 (ชมรม/กีฬา) มีจำนวนวันและนาทีเท่ากันทุกอย่าง อาจนับเวลาเดียวกันซ้ำ แต่ก็อาจเป็นจริงได้',
+    act:'ถามนักเรียนว่าเป็นกิจกรรมเดียวกันหรือไม่ ถ้าใช่ให้เก็บไว้ในข้อที่ตรงที่สุดเพียงข้อเดียว ไม่ต้องลบข้อมูลถ้ายืนยันว่าเป็นคนละกิจกรรม'},
+X10:{page:'sat',sev:'warn',fix:'onsite',name:'เคยเข้าร่วม แต่มีเหตุผลของการไม่เข้าร่วม',
+    mean:'ตอบว่าเคยเข้าร่วมกิจกรรม แต่ยังมีการเลือกเหตุผลของการไม่เคยเข้าร่วมค้างอยู่',
+    act:'ถามซ้ำว่าเคยเข้าร่วมหรือไม่ แล้วล้างเหตุผลที่ไม่เกี่ยวข้องออก'},
+X11:{page:'sat',sev:'warn',fix:'onsite',name:'ตอบ "ไม่แน่ใจ" แต่มีคะแนนความพึงพอใจ',
+    mean:'ไม่แน่ใจว่าเคยเข้าร่วมหรือไม่ แต่ให้คะแนนความพึงพอใจต่อกิจกรรมนั้นไว้',
+    act:'ยกตัวอย่างกิจกรรมจริงของโรงเรียนแล้วถามใหม่ ถ้าเคยเข้าร่วมให้เปลี่ยนคำตอบ ถ้าไม่แน่ใจจริงให้ล้างคะแนนออก'},
+S19:{page:'screen',sev:'warn',fix:'onsite',name:'ตอบชุดการนอนหลับนอกเงื่อนไขอายุ',
+    mean:'ชุดคำถาม J (เวลาเข้านอน–ตื่นนอน) ถามเฉพาะนักเรียนอายุ 5–9 ปี แต่เคสนี้อายุเกิน 9 ปีและมีคำตอบอยู่ อาจเกิดจากอายุหรือวันเกิดผิด หรือ skip logic ไม่ทำงาน',
+    act:'ตรวจวันเกิดก่อน ถ้าอายุถูกต้องให้แจ้งทีมกลางตรวจเงื่อนไขการข้ามข้อในแบบสอบถาม'},
+S20:{page:'screen',sev:'warn',fix:'onsite',name:'อายุ 5–9 ปี แต่ไม่มีเวลาเข้านอนหรือตื่นนอน',
+    mean:'นักเรียนอยู่ในช่วงอายุที่ต้องตอบชุดการนอนหลับ (J01–J02) แต่ขาดเวลาเข้านอนหรือเวลาตื่นนอน',
+    act:'ถามเพิ่มก่อนออกจากโรงเรียน ถ้าเด็กตอบเองไม่ได้ให้ถามผู้ปกครองหรือครูประจำชั้น'},
+Z7:{page:'staff',sev:'warn',fix:'office',name:'คำตอบเหมือนเคสอื่นของผู้สัมภาษณ์คนเดียวกันเกือบทั้งชุด',
+    mean:'ส่วนกิจกรรมทางกาย ความพึงพอใจ สิ่งแวดล้อม เรียนพิเศษ และหน้าจอ ตรงกับอีกเคสของผู้สัมภาษณ์คนเดียวกันตั้งแต่ร้อยละ 95 ขึ้นไป อาจเกิดจากคัดลอกคำตอบ แต่ก็อาจเป็นเด็กที่มีกิจวัตรเหมือนกันจริง',
+    act:'เปิดสองเคสเทียบกัน แล้วสุ่มโทรหรือกลับไปถามนักเรียนบางข้อ ใช้เพื่อตรวจเพิ่ม ไม่ใช่ตัดสินว่าข้อมูลเป็นเท็จ'},
+Z8:{page:'staff',sev:'warn',fix:'sameweek',name:'ข้อมูลขาดหายมากกว่าทีม',
+    mean:'จำนวนสัญญาณด้านความครบถ้วนต่อเคสของผู้สัมภาษณ์คนนี้สูงกว่าค่าเฉลี่ยทีมตั้งแต่ 2 เท่าขึ้นไป',
+    act:'ดูว่าขาดข้อใดซ้ำ ๆ แล้วทบทวนลำดับการถามและเงื่อนไขการข้ามข้อกับผู้สัมภาษณ์'},
+Z9:{page:'staff',sev:'watch',fix:'sameweek',name:'ตอบ "ไม่แน่ใจ/ไม่ต้องการตอบ" มากกว่าทีม',
+    mean:'สัดส่วนคำตอบไม่แน่ใจหรือไม่ต้องการตอบ (ข้อ 20 มาตรวัดสิ่งแวดล้อม และข้อความรู้โซเดียม) สูงกว่าทีมเกินเกณฑ์',
+    act:'ฟังวิธีถามของผู้สัมภาษณ์ อาจอ่านตัวเลือก "ไม่แน่ใจ" นำ หรือไม่ได้ยกตัวอย่างประกอบ'},
+Z10:{page:'staff',sev:'warn',fix:'office',name:'ค่าความยาวนิ้วซ้ำกับเคสอื่น',
+    mean:'ความยาวนิ้วทั้ง 4 นิ้ว (ค่าสุดท้าย) ตรงกับอีกเคสของผู้สัมภาษณ์คนเดียวกันทุกค่า ซึ่งแทบเป็นไปไม่ได้ในการวัดจริง',
+    act:'ตรวจใบบันทึกการวัดต้นทาง ถ้าคัดลอกผิดเคสให้แก้ ถ้าไม่มีใบบันทึกให้วัดใหม่'},
+Z11:{page:'staff',sev:'watch',fix:'sameweek',name:'พบข้อผิดพลาดเดิมซ้ำหลายเคส',
+    mean:'สัญญาณรหัสเดียวกันเกิดกับเคสของผู้สัมภาษณ์คนนี้ตั้งแต่ 3 เคสและร้อยละ 30 ขึ้นไป แสดงว่าน่าจะเข้าใจคำถามหรือวิธีบันทึกข้อนั้นคลาดเคลื่อน',
+    act:'อธิบายข้อนั้นซ้ำกับผู้สัมภาษณ์เป็นรายบุคคล แล้วติดตามเคสถัดไป'},
 };
 
 /* สัญญาณระดับชุดข้อมูล (คำนวณจากทั้งชุด ไม่ผูกกับเคสใดเคสหนึ่ง) */
@@ -1547,10 +1668,14 @@ function evaluate(rows){
       const p = r.pa[it.n]; if (!p || p.miss) continue;
       if (p.gate==='มี'){
         anyHas = true;
-        if (p.days==null || p.min==null) F(r,'P2',`ข้อ ${it.n} ${it.label}`, it.n);
+        const badFmt = (p.unit==='other') || (p.days!=null && (p.days<0 || (p.unit==='week' && !Number.isInteger(p.days))))
+                       || (p.min!=null && (p.min<0 || p.min>1440));
+        if (badFmt) F(r,'P20',`ข้อ ${it.n} ${it.label} = ${p.rawDays||'–'} / ${p.min!=null?fmt(p.min)+' นาที':'–'}`, it.n);
+        else if (p.days==null || p.min==null) F(r,'P2',`ข้อ ${it.n} ${it.label}`, it.n);
+        if (!badFmt && (p.days===0 || p.min===0)) F(r,'P21',`ข้อ ${it.n} ${it.label} = ${p.days===0?'0 วัน':fmt(p.days)+' วัน'} · ${p.min===0?'0 นาที':fmt(p.min)+' นาที'}`, it.n);
         if (p.min!=null){
           minList.push(p.min);
-          if (p.min > CEIL[it.n]) F(r,'P4',`ข้อ ${it.n} ${it.label} = ${fmt(p.min)} นาที (เพดาน ${CEIL[it.n]})`, it.n);
+          if (!badFmt && p.min > CEIL[it.n]) F(r,'P4',`ข้อ ${it.n} ${it.label} = ${fmt(p.min)} นาที/วัน (เกณฑ์แจ้งเตือน ${CEIL[it.n]})`, it.n);
         }
         if (p.unit==='week' && p.days!=null && p.days > MAXD[it.n])
           F(r,'P5',`ข้อ ${it.n} ${it.label} = ${p.rawDays} (สูงสุด ${MAXD[it.n]} วัน)`, it.n);
@@ -1560,6 +1685,7 @@ function evaluate(rows){
         if ((it.n===4||it.n===6) && p.inten[2]) F(r,'P16',`ข้อ ${it.n} ${it.label} ระบุ "เหนื่อยมาก"`, it.n);
       } else if (p.gate==='ไม่มี'){
         if (p.days!=null || p.min!=null) F(r,'P1',`ข้อ ${it.n} ${it.label}`, it.n);
+        if (p.inten.some(Boolean)) F(r,'P22',`ข้อ ${it.n} ${it.label}`, it.n);
       }
     }
     if (!anyHas) F(r,'P8','ตอบ "ไม่มี" ครบทั้ง 17 ข้อ');
@@ -1568,17 +1694,21 @@ function evaluate(rows){
     const p2=r.pa[2], p9=r.pa[9];
     if (p2 && p9 && p2.gate && p9.gate && (p2.gate==='มี') !== (p9.gate==='มี'))
       F(r,'P11',`ข้อ 2 = ${p2.gate} · ข้อ 9 = ${p9.gate}`);
+    [[5,11],[8,14]].forEach(([a,b])=>{ const A=r.pa[a], B=r.pa[b];
+      if (A&&B&&A.gate==='มี'&&B.gate==='มี'&&A.days!=null&&A.min!=null&&A.days===B.days&&A.min===B.min&&A.min>0)
+        F(r,'P23',`ข้อ ${a} และ ข้อ ${b} = ${fmt(A.days)} วัน × ${fmt(A.min)} นาที เท่ากัน`, a);
+    });
     if (minList.length>=10 && new Set(minList).size===1) F(r,'P10',`ทุกข้อ = ${fmt(minList[0])} นาที`);
 
     /* ภาพรวมเวลา */
     let wdSum=0, schoolSum=0;
     for (const it of PA_ITEMS){
-      const p=r.pa[it.n]; if (!p||p.miss||p.gate!=='มี'||p.days==null||p.min==null) continue;
+      const p=r.pa[it.n]; if (!p||p.miss||p.gate!=='มี'||p.days==null||p.min==null||p.days<0||p.min<0||p.min>1440) continue;
       if (it.n<=16){ wdSum += p.days*p.min/5; if (it.place==='school') schoolSum += p.days*p.min/5; }
     }
     const p17=r.pa[17];
     r.paWd = wdSum;
-    r.paWe = (p17&&p17.gate==='มี'&&p17.days!=null&&p17.min!=null) ? p17.days*p17.min/2 : 0;
+    r.paWe = (p17&&p17.gate==='มี'&&p17.days!=null&&p17.min!=null&&p17.min<=1440&&p17.days>=0) ? p17.days*p17.min/2 : 0;
     r.paSchool = schoolSum;
     r.budgetWd = wdSum + r.tutorWdMin + r.scrWd + (r.sleepMin||0);
     const screenBroken = (r.scr.wdH||0) > MISC.screenCrit.v || (r.scr.weH||0) > MISC.screenCrit.v;
@@ -1625,6 +1755,12 @@ function evaluate(rows){
       if (r.bed < 18*60 && r.bed > 3*60) F(r,'S7',`เข้านอน ${hhmmOf(r.bed)}`);
       if (r.wake < 3*60 || r.wake > 10*60) F(r,'S8',`ตื่นนอน ${hhmmOf(r.wake)}`);
     }
+    if (S.map && S.map.sleepBedCols.length && r.age!=null && r.ageOk){
+      const anySleep = r.bed!=null || r.wake!=null;
+      if (r.age>9 && anySleep) F(r,'S19',`อายุ ${fmt(r.age)} ปี แต่มีเวลาเข้านอน/ตื่นนอน (ชุด J ถามเฉพาะ 5–9 ปี)`);
+      if (r.age>=5 && r.age<=9 && (r.bed==null || r.wake==null))
+        F(r,'S20',`อายุ ${fmt(r.age)} ปี · ขาด${r.bed==null&&r.wake==null?'ทั้งเวลาเข้านอนและตื่นนอน':r.bed==null?'เวลาเข้านอน':'เวลาตื่นนอน'}`);
+    }
     if (r.scrWd===0 && r.scrWe===0 && r.age!=null && r.ageOk && r.age>=12) F(r,'S5',`อายุ ${fmt(r.age)} ปี แต่หน้าจอ = 0 ทั้งวันธรรมดาและวันหยุด`);
 
     /* ข้อ 20 */
@@ -1637,6 +1773,8 @@ function evaluate(rows){
       if (s.other && /ไม่ได้จัด|ไม่จัด|ไม่มีกิจกรรม/.test(s.other) && !/ไม่ได้จัด/.test(s.reason))
         F(r,'X5',`${s.no} "${s.other}" ตรงกับตัวเลือก 4 (โรงเรียนไม่ได้จัดกิจกรรมนี้)`);
       if (s.ans==='ไม่แน่ใจ') F(r,'X7',`${s.no} ตอบ "ไม่แน่ใจ"`);
+      if (s.ans==='เคยเข้าร่วม' && (s.reason || s.other)) F(r,'X10',`${s.no} เหตุผล: ${s.reason||s.other}`);
+      if (s.ans==='ไม่แน่ใจ' && s.score) F(r,'X11',`${s.no} ไม่แน่ใจ แต่ให้คะแนน "${s.score}"`);
       if (s.score!=='มากที่สุด') topAll = false;
     }
     if (topAll) F(r,'X6','ให้ "มากที่สุด" ทั้ง 20.1–20.3');
@@ -1667,11 +1805,12 @@ function evaluate(rows){
 
     /* โซเดียม */
     if (r.has69 && r.has1014) F(r,'Q5','มีคำตอบทั้งชุด 6–9 ปี และ 10–14 ปี');
-    if (!r.has69 && !r.has1014) F(r,'Q6','ไม่พบคำตอบในชุดโซเดียมชุดใดเลย');
+    const naEligible = !(r.age!=null && r.ageOk && (r.age<6 || r.age>=15));
+    if (!r.has69 && !r.has1014 && naEligible) F(r,'Q6','ไม่พบคำตอบในชุดโซเดียมชุดใดเลย');
     if (r.age!=null && r.ageOk){
       if (r.age>=10 && r.has69) F(r,'Q4',`อายุ ${fmt(r.age)} ปี แต่ได้ชุด 6–9 ปี`);
-      if (r.age<10 && r.has1014) F(r,'Q4',`อายุ ${fmt(r.age)} ปี แต่ได้ชุด 10–14 ปี`);
-      if (r.age>=15) F(r,'Q7',`อายุ ${fmt(r.age)} ปี`);
+      if (r.age<6 && r.has69) F(r,'Q4',`อายุ ${fmt(r.age)} ปี แต่ได้ชุด 6–9 ปี (ชุดนี้เริ่มที่ 6 ปี)`);
+      if ((r.age<10 || r.age>=15) && r.has1014) F(r,'Q4',`อายุ ${fmt(r.age)} ปี แต่ได้ชุด 10–14 ปี`);
     }
     const f03v = r.f03.filter(v=>v!=='');
     if (f03v.length>=5 && new Set(f03v).size===1) F(r,'Q8',`ทุกแถว = "${f03v[0]}"`);
@@ -1839,6 +1978,37 @@ function evaluate(rows){
     }
   }
 
+  /* Z7 / Z10 — เคสของผู้สัมภาษณ์คนเดียวกันที่คำตอบเหมือนกันเกือบทั้งชุด */
+  const sig = r => {
+    const v=[]; PA_ITEMS.forEach(it=>{const p=r.pa[it.n]||{}; v.push(p.gate||'',p.days??'',p.min??'',(p.inten||[]).map(Number).join(''));});
+    r.sat.forEach(x=>v.push(x.ans||'',x.score||'',x.reason||''));
+    r.env.forEach(x=>v.push(x||''));
+    v.push(r.tutor.g.map(Number).join(''),r.tutor.wdDays??'',r.tutor.wdHr??'',r.tutor.weDays??'',r.tutor.weHr??'');
+    v.push(r.scrWd??'',r.scrWe??'',r.bed??'',r.wake??'');
+    return v.map(String);
+  };
+  const byStaffZ = new Map();
+  rows.forEach(r=>{ if(!r.staff) return; if(!byStaffZ.has(r.staff)) byStaffZ.set(r.staff,[]); byStaffZ.get(r.staff).push(r); });
+  for (const [s0,rs] of byStaffZ){
+    if (rs.length<2) continue;
+    const sg = rs.map(sig), z7=new Map(), z10=new Map();
+    const add=(m,a,b,t)=>{ if(!m.has(a)) m.set(a,[]); m.get(a).push(t); };
+    for (let i=0;i<rs.length;i++) for (let j=i+1;j<rs.length;j++){
+      const a=sg[i], b=sg[j]; let same=0, used=0;
+      for (let k=0;k<a.length;k++){ if(a[k]===''&&b[k]==='') continue; used++; if(a[k]===b[k]) same++; }
+      if (used>=30 && same/used>=0.95){
+        const pct=fmt(same/used*100,0);
+        add(z7,rs[i],0,`${rs[j].id} (${pct}%)`); add(z7,rs[j],0,`${rs[i].id} (${pct}%)`);
+      }
+      const fa=rs[i].finger&&rs[i].finger.fin, fb=rs[j].finger&&rs[j].finger.fin;
+      if (fa && fb && ['R2','R4','L2','L4'].every(k=>fa[k]!=null && fa[k]===fb[k])){
+        add(z10,rs[i],0,rs[j].id); add(z10,rs[j],0,rs[i].id);
+      }
+    }
+    z7.forEach((l,r)=>F(r,'Z7',`คำตอบเหมือนเคส ${l.join(', ')}`));
+    z10.forEach((l,r)=>F(r,'Z10',`ความยาวนิ้วทั้ง 4 นิ้วตรงกับเคส ${l.join(', ')}`));
+  }
+
   /* ผู้ให้ข้อมูลซ้ำ */
   const seen = new Map();
   rows.forEach(r=>{ const k=(r.name+'|'+r.dobRaw).trim(); if(!k||k==='|') return;
@@ -1868,6 +2038,11 @@ function staffStats(rows){
     if (r.school) s.schools.add(r.school);
     if (r.gap!=null) s.gaps.push(r.gap);
     if (r.dur!=null) (s.durs=s.durs||[]).push(r.dur);
+    s.comp = (s.comp||0) + r.flags.filter(f=>DIM_OF[f.code]==='comp').length;
+    const unsure = r.sat.filter(x=>x.ans==='ไม่แน่ใจ').length + r.env.filter(v=>v.includes('ไม่ต้องการตอบ')).length;
+    s.unsure=(s.unsure||0)+unsure; s.unsureDen=(s.unsureDen||0)+r.sat.length+r.env.length;
+    s.codeCnt = s.codeCnt || {};
+    new Set(r.flags.map(f=>f.code)).forEach(c=>{ if(!/^[TZV]/.test(c)) s.codeCnt[c]=(s.codeCnt[c]||0)+1; });
   }
   const list=[...map.values()];
   list.forEach(s=>{
@@ -1886,6 +2061,8 @@ function staffStats(rows){
   const allMins=[]; rows.forEach(r=>PA_ITEMS.forEach(it=>{const p=r.pa[it.n];
     if(p&&!p.miss&&p.gate==='มี'&&p.min!=null) allMins.push(p.min);}));
   const teamHeap = allMins.length ? allMins.filter(m=>m%5===0).length/allMins.length*100 : 0;
+  const teamComp = list.length ? list.reduce((a,s)=>a+(s.comp||0),0)/Math.max(1,list.reduce((a,s)=>a+s.n,0)) : 0;
+  const teamUnsure = (()=>{const a=list.reduce((x,s)=>x+(s.unsure||0),0), b=list.reduce((x,s)=>x+(s.unsureDen||0),0); return b?a/b*100:0;})();
   list.forEach(s=>{
     s.teamHeap = teamHeap;
     s.z = sd>0 ? (s.paMean-mean)/sd : 0;
@@ -1895,6 +2072,14 @@ function staffStats(rows){
     if (s.heap!=null && s.heap>MISC.heapPct.v && s.heap-teamHeap>=5 && s.mins.length>=20) s.marks.push('Z3');
     if (Math.abs(s.z)>MISC.zScore.v && s.n>=3) s.marks.push('Z4');
     if (s.n>=5 && s.flagged/s.n>0.4) s.marks.push('Z6');
+    s.compRate = s.n ? (s.comp||0)/s.n : 0;
+    if (s.n>=3 && teamComp>0 && s.compRate>=2*teamComp && s.compRate>=1) s.marks.push('Z8');
+    s.unsureRate = s.unsureDen ? s.unsure/s.unsureDen*100 : 0;
+    if (s.n>=3 && s.unsureRate-teamUnsure>=MISC.zeroDiff.v) s.marks.push('Z9');
+    s.repeat = Object.entries(s.codeCnt||{}).filter(([c,k])=>k>=3 && k/s.n>=0.3).map(([c])=>c);
+    if (s.repeat.length) s.marks.push('Z11');
+    if (rows.some(r=>r.staff===s.staff && r.flags.some(f=>f.code==='Z7'))) s.marks.push('Z7');
+    if (rows.some(r=>r.staff===s.staff && r.flags.some(f=>f.code==='Z10'))) s.marks.push('Z10');
   });
   return {list:list.sort((a,b)=>a.staff.localeCompare(b.staff,'th')), teamNo:totNo, paMean:mean, sd};
 }
@@ -1976,15 +2161,15 @@ function batchFlags(rows){
 const PAGE_CODES = {
   reg   : ['I4','I5','I6','I7','I9','I10'],
   finger: ['H1','H2','H3','H5','H6','H7','H4','H8'],
-  paw   : ['P1','P2','P3','P4','P5','P8','P9','P10','P11','P15','P16','P19','D3','D4'],
-  pah   : ['P1','P2','P3','P4','P5','P15','P16','P19'],
+  paw   : ['P20','P1','P2','P21','P22','P3','P4','P5','P8','P9','P10','P11','P23','P15','P16','P19','D3','D4'],
+  pah   : ['P20','P1','P2','P21','P22','P3','P4','P5','P15','P16','P19'],
   tutor : ['S14','S10','S12','S11','S1','S13'],
-  screen: ['S14','S15','S2','S16','S3','S4','S18','S5','S9','S6','S7','S8','D1','D2'],
-  sat   : ['X1','X2','X3','X4','X5','X6','X7','X8','X9','P13','P14'],
+  screen: ['S14','S15','S2','S16','S3','S4','S18','S5','S20','S19','S9','S6','S7','S8','D1','D2'],
+  sat   : ['X1','X2','X10','X11','X3','X4','X5','X6','X7','X8','X9','P13','P14'],
   well  : ['Q1','Q2','Q3','Q10','Q11'],
-  na    : ['Q4','Q5','Q6','Q7','N1','N2','N3','N4','N5','N6','N7','Q8'],
+  na    : ['Q4','Q5','Q6','N1','N2','N3','N4','N5','N6','N7','Q8'],
   verify: ['V1','V5','V2','V3','V4','V6'],
-  staff : ['T1','T2','T3','T7','T8','T9'],
+  staff : ['T1','T2','T3','T7','T8','T9','Z7','Z10'],
 };
 /* ข้อที่แต่ละหน้ารับผิดชอบ — ใช้กรองสัญญาณที่ผูกกับข้อ */
 const PAGE_ITEMS = {
@@ -2001,10 +2186,15 @@ function flagsOn(rec, page){
   const items = PAGE_ITEMS[page];
   return rec.flags.filter(f=>{
     if (!codes.includes(f.code)) return false;
+    if (!passDS(f)) return false;
     if (items && f.item!=null) return items.has(f.item);
     return true;
   });
 }
+/* ตัวกรองมิติ/ระดับความรุนแรง ใช้กับทุกหน้า */
+function passDS(f){ const F0=S.filters||{}; const fl=FLAGS[f.code]||{};
+  return (!F0.dim || DIM_OF[f.code]===F0.dim) && (!F0.sev || fl.sev===F0.sev); }
+const visFlags = r => r.flags.filter(passDS);
 const hasFlagOn = (rec,page)=> flagsOn(rec,page).length>0;
 const paItemsOf = page => PA_ITEMS.filter(it=> PAGE_ITEMS[page] && PAGE_ITEMS[page].has(it.n));
 
@@ -2016,6 +2206,7 @@ function filtered(){
   return S.rows.filter(r=>
     (!f.school || r.school===f.school) &&
     (!f.staff  || r.staff===f.staff) &&
+    (!f.grade  || r.grade===f.grade) &&
     (!f.from   || r.dateKey>=f.from) &&
     (!f.to     || r.dateKey<=f.to));
 }
@@ -2052,7 +2243,8 @@ function flagCards(codes, rows, containerId, explainId, selKey, page){
     ex.innerHTML=`<h4><span class="tag-code" style="margin:0 8px 0 0">${sel}</span>${esc(f.name)}</h4>
       <div class="fx-row"><span class="fx-k">หมายความว่า</span><span>${esc(f.mean)}</span>
       <span class="fx-k">ควรทำอย่างไร</span><span>${esc(f.act)}</span>
-      <span class="fx-k">แก้เมื่อไร</span><span>${FIX_TH[f.fix]}</span></div>`;}
+      <span class="fx-k">แก้เมื่อไร</span><span>${FIX_TH[f.fix]}</span>
+      <span class="fx-k">มิติ</span><span>${DIM_EN[DIM_OF[sel]]||'–'} · ${DIM_TH[DIM_OF[sel]]||'–'} · ระดับ ${SEV_EN[f.sev]}</span></div>`;}
   else {ex.className='flag-explain'; ex.innerHTML='';}
   $(containerId).querySelectorAll('.flag-card').forEach(b=>b.onclick=()=>{
     S.sel[selKey] = (S.sel[selKey]===b.dataset.flag)?null:b.dataset.flag; render();});
@@ -2266,31 +2458,105 @@ function caseDetail(r, page){
 function renderOverview(rows){
   const last = rows.length ? rows.reduce((m,r)=>r.dateKey>m?r.dateKey:m,'') : '';
   const lastN = rows.filter(r=>r.dateKey===last).length;
-  const flagged = rows.filter(r=>r.flags.length).length;
-  const crit = rows.filter(r=>r.maxSev===3).length;
+  const flagged = rows.filter(r=>visFlags(r).length).length;
+  const crit = rows.filter(r=>visFlags(r).some(f=>(FLAGS[f.code]||{}).sev==='crit')).length;
+  const pass = rows.length - flagged, pend = flagged - crit;
+  const pc = n => rows.length ? fmt(n/rows.length*100,1)+'% ของข้อมูลทั้งหมด' : '–';
   const onsite = rows.filter(r=>r.flags.some(f=>FLAGS[f.code]&&FLAGS[f.code].fix==='onsite')).length;
   $('ovKpis').innerHTML = `
-    <div class="card kpi"><div class="k-label">เก็บแล้วทั้งหมด</div><div class="k-val">${fmt(rows.length)}</div><div class="k-sub">เคส (ตามตัวกรอง)</div></div>
-    <div class="card kpi"><div class="k-label">วันล่าสุด ${dTH(last)}</div><div class="k-val">${fmt(lastN)}</div><div class="k-sub">เคสที่เก็บได้</div></div>
-    <div class="card kpi ${flagged?'tone-warn':'tone-ok'}"><div class="k-label">พบข้อสังเกต</div><div class="k-val">${fmt(flagged)}</div><div class="k-sub">${rows.length?fmt(flagged/rows.length*100,1):0}% ของเคสทั้งหมด</div></div>
-    <div class="card kpi ${crit?'tone-crit':'tone-ok'}"><div class="k-label">ต้องตรวจด่วน</div><div class="k-val">${fmt(crit)}</div><div class="k-sub">${fmt(onsite)} เคสแก้ได้ที่โรงเรียน</div></div>`;
+    <div class="card kpi"><div class="k-label">ข้อมูลทั้งหมด</div><div class="k-val">${fmt(rows.length)}</div><div class="k-sub">แบบสอบถาม · วันล่าสุด ${dTH(last)} ${fmt(lastN)} เคส</div></div>
+    <div class="card kpi tone-ok"><div class="k-label"><span class="dot ok"></span>ผ่านการตรวจอัตโนมัติ (Pass)</div><div class="k-val">${fmt(pass)}</div><div class="k-sub">${pc(pass)}</div></div>
+    <div class="card kpi ${pend?'tone-warn':'tone-ok'}"><div class="k-label"><span class="dot warn"></span>รอตรวจสอบ (Major/Warning)</div><div class="k-val">${fmt(pend)}</div><div class="k-sub">${pc(pend)}</div></div>
+    <div class="card kpi ${crit?'tone-crit':'tone-ok'}"><div class="k-label"><span class="dot crit"></span>ข้อผิดพลาดวิกฤต (Critical)</div><div class="k-val">${fmt(crit)}</div><div class="k-sub">${pc(crit)} · ${fmt(onsite)} เคสแก้ได้ที่โรงเรียน</div></div>`;
+  renderDims(rows);
   const byDay=new Map(); rows.forEach(r=>{if(r.dateKey) byDay.set(r.dateKey,(byDay.get(r.dateKey)||0)+1);});
   const days=[...byDay.keys()].sort().slice(-30);
   $('ovDaily').innerHTML = barChart(days.map(k=>({l:dTH(k).split(' ').slice(0,2).join(' '),t:dTH(k),v:byDay.get(k)})));
   const bySc=new Map(); rows.forEach(r=>bySc.set(r.school,(bySc.get(r.school)||0)+1));
-  const scs=[...bySc.entries()].sort((a,b)=>b[1]-a[1]); const mx=scs.length?scs[0][1]:1;
-  $('ovSchool').innerHTML = scs.map(([s,n])=>`<div class="prov-row"><span>${esc(s||'–')}</span>
-    <span class="pbar"><i style="width:${(n/mx*100).toFixed(1)}%"></i></span><span class="pv">${fmt(n)} เคส</span></div>`).join('')
-    || '<div class="empty-note">ไม่มีข้อมูล</div>';
-  const fc={}; rows.forEach(r=>r.flags.forEach(f=>fc[f.code]=(fc[f.code]||0)+1));
+  const T=S.targets||{}; Object.keys(T).forEach(k=>{ if(!bySc.has(k) && (!S.filters.school||S.filters.school===k)) bySc.set(k,0); });
+  const scs=[...bySc.entries()].sort((a,b)=>b[1]-a[1]); const mx=scs.length?Math.max(...scs.map(([s0,n])=>Math.max(n,T[s0]||0))):1;
+  const hasT = scs.some(([s0])=>T[s0]);
+  $('ovSchool').innerHTML = (hasT?'':'<p class="small" style="margin:0 0 8px">ใส่จำนวนเป้าหมายรายโรงเรียนได้ที่หน้า "เกณฑ์การตรวจ" เพื่อดูความครบถ้วนเทียบเป้าหมาย</p>') +
+    (scs.map(([s0,n])=>{ const t=T[s0]; const pct=t?n/t*100:null;
+      const col = pct==null?'':pct>=100?'var(--ok)':pct>=80?'var(--watch)':'var(--crit)';
+      return `<div class="prov-row"><span>${esc(s0||'–')}</span>
+      <span class="pbar"><i style="width:${(n/Math.max(mx,1)*100).toFixed(1)}%"></i>${t?`<b class="tmark" style="left:${(t/Math.max(mx,1)*100).toFixed(1)}%"></b>`:''}</span>
+      <span class="pv">${fmt(n)}${t?` / ${fmt(t)} <span style="color:${col}">(${fmt(pct,0)}%)</span>`:' เคส'}</span></div>`;}).join('')
+    || '<div class="empty-note">ไม่มีข้อมูล</div>');
+  const fc={}; rows.forEach(r=>new Set(visFlags(r).map(f=>f.code)).forEach(c=>fc[c]=(fc[c]||0)+1));
   const top=[...Object.entries(fc)].sort((a,b)=>b[1]-a[1]).slice(0,8);
   $('ovFlags').innerHTML = top.length ? top.map(([c,n])=>{const f=FLAGS[c];
     return `<div class="prov-row" style="grid-template-columns:1fr 130px 110px 90px;cursor:pointer" data-go="${f.page}" data-flag="${c}">
-      <span>${chip(c)}</span><span class="small">${SEV_TH[f.sev]}</span><span class="small">${FIX_TH[f.fix]}</span>
+      <span>${chip(c)}</span><span class="small">${DIM_TH[DIM_OF[c]]||'–'}</span><span class="small">${FIX_TH[f.fix]}</span>
       <span class="pv">${fmt(n)} เคส</span></div>`;}).join('')
     : '<div class="empty-note">ยังไม่พบข้อสังเกตใด ๆ ในช่วงที่เลือก</div>';
   $('ovFlags').querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>{
     const pg=el.dataset.go; if(S.sel[pg]!==undefined) S.sel[pg]=el.dataset.flag; gotoPage(pg);});
+}
+
+/* ── คุณภาพข้อมูล 4 มิติ (ข้อเสนอ DEDS) ── */
+function dimStat(rs){
+  const out={};
+  Object.keys(DIM_TH).forEach(d=>{
+    const sevF = r => r.flags.filter(f=>DIM_OF[f.code]===d && (!S.filters.sev || FLAGS[f.code].sev===S.filters.sev));
+    const hit = rs.filter(r=>sevF(r).length);
+    const bySev={crit:0,warn:0,watch:0};
+    hit.forEach(r=>{ const mx=sevF(r).reduce((m,f)=>Math.max(m,SEV_ORDER[FLAGS[f.code].sev]),0);
+      bySev[mx===3?'crit':mx===2?'warn':'watch']++; });
+    out[d]={n:rs.length, fail:hit.length, pass:rs.length?(rs.length-hit.length)/rs.length*100:null, bySev};
+  });
+  return out;
+}
+/* ความครบถ้วนของตัวแปรสำคัญ — เคสที่ไม่เข้าเงื่อนไขอายุไม่นับเป็นขาด */
+const KEYVARS = [
+  ['วันเกิด/อายุ', ['I9','I11']],
+  ['PA ข้อ 1–17', ['P2','P3','P20']],
+  ['ความยาวนิ้ว A9', ['H2','H3']],
+  ['เรียนพิเศษ ข้อ 18', r=>r.flags.some(f=>['S10','S12'].includes(f.code) || (f.code==='S14'&&f.item===18))],
+  ['หน้าจอ ข้อ 19', r=>r.flags.some(f=>f.code==='S14'&&f.item===19)],
+  ['ความพึงพอใจ ข้อ 20', ['X1','X3','X4']],
+  ['สิ่งแวดล้อมโรงเรียน', ['Q11']],
+  ['โซเดียม (ตามอายุ)', ['Q6','N1']],
+  ['การนอน (5–9 ปี)', ['S20']],
+];
+function keyVarTable(rows){
+  const by = S.dimBy||'school';
+  const key = {school:r=>r.school||'–', grade:r=>r.grade||'–', staff:r=>r.staff||'–'}[by];
+  const g=new Map(); rows.forEach(r=>{const k=key(r); if(!g.has(k)) g.set(k,[]); g.get(k).push(r);});
+  const miss = (r,def)=> typeof def==='function' ? def(r) : r.flags.some(f=>def.includes(f.code));
+  const cell = (rs,def)=>{ const v=(rs.length-rs.filter(r=>miss(r,def)).length)/rs.length*100;
+    return `<td class="num" style="color:${v>=95?'var(--ok)':v>=85?'var(--watch)':'var(--crit)'};font-weight:600">${fmt(v,0)}%</td>`; };
+  const ents=[...g.entries()].sort((a,b)=>String(a[0]).localeCompare(String(b[0]),'th'));
+  if (!ents.length) return '<div class="empty-note">ไม่มีข้อมูล</div>';
+  const vars = KEYVARS.filter(([n])=> n!=='ความยาวนิ้ว A9' || (S.map&&S.map.hasFinger));
+  return `<table><thead><tr><th>${{school:'โรงเรียน',grade:'ระดับชั้น',staff:'ผู้สัมภาษณ์'}[by]}</th><th class="num">เคส</th>${vars.map(([n])=>`<th class="num">${n}</th>`).join('')}</tr></thead><tbody>${
+    ents.map(([k,rs])=>`<tr><td>${esc(k)}</td><td class="num">${fmt(rs.length)}</td>${vars.map(([,d])=>cell(rs,d)).join('')}</tr>`).join('')}</tbody></table>`;
+}
+function renderDims(rows){
+  const st=dimStat(rows);
+  const tone = v => v==null?'var(--faint)':v>=95?'var(--ok)':v>=85?'var(--watch)':v>=70?'var(--warn)':'var(--crit)';
+  $('ovDims').innerHTML = Object.keys(DIM_TH).map(d=>{const x=st[d];
+    return `<button class="card kpi dim-card${S.filters.dim===d?' selected':''}" data-dim="${d}">
+      <div class="k-label">${DIM_EN[d]} · ${DIM_TH[d]}</div>
+      <div class="k-val" style="color:${tone(x.pass)}">${x.pass==null?'–':fmt(x.pass,1)+'%'}</div>
+      <div class="k-sub">ผ่าน ${fmt(x.n-x.fail)} / ${fmt(x.n)} เคส</div>
+      <div class="dim-sev"><span class="chip crit">${fmt(x.bySev.crit)}</span><span class="chip warn">${fmt(x.bySev.warn)}</span><span class="chip watch">${fmt(x.bySev.watch)}</span></div>
+    </button>`;}).join('');
+  $('ovDims').querySelectorAll('[data-dim]').forEach(b=>b.onclick=()=>{
+    $('fDim').value = (S.filters.dim===b.dataset.dim)?'':b.dataset.dim; syncFilters();});
+  const by = S.dimBy||'school';
+  const key = {school:r=>r.school||'–', grade:r=>r.grade||'–', staff:r=>r.staff||'–'}[by];
+  const g=new Map(); rows.forEach(r=>{const k=key(r); if(!g.has(k)) g.set(k,[]); g.get(k).push(r);});
+  const ents=[...g.entries()].sort((a,b)=>String(a[0]).localeCompare(String(b[0]),'th'));
+  const cell = v => `<td class="num" style="color:${tone(v)};font-weight:600">${v==null?'–':fmt(v,0)+'%'}</td>`;
+  $('ovDimTable').innerHTML = ents.length ? `<table><thead><tr><th>${{school:'โรงเรียน',grade:'ระดับชั้น',staff:'ผู้สัมภาษณ์'}[by]}</th><th class="num">เคส</th>
+    ${Object.keys(DIM_TH).map(d=>`<th class="num">${DIM_EN[d]}</th>`).join('')}<th class="num">ผ่านทุกมิติ</th></tr></thead><tbody>${
+    ents.map(([k,rs])=>{const x=dimStat(rs); const all=rs.filter(r=>!visFlags(r).length).length/rs.length*100;
+      return `<tr><td>${esc(k)}</td><td class="num">${fmt(rs.length)}</td>${Object.keys(DIM_TH).map(d=>cell(x[d].pass)).join('')}${cell(all)}</tr>`;}).join('')
+    }</tbody></table>` : '<div class="empty-note">ไม่มีข้อมูล</div>';
+  $('ovKeyVar').innerHTML = keyVarTable(rows);
+  $('ovDimBy').querySelectorAll('button').forEach(b=>{ b.classList.toggle('active', b.dataset.by===by);
+    b.onclick=()=>{ S.dimBy=b.dataset.by; renderDims(filtered()); }; });
 }
 
 /* ── หน้า: เช็คก่อนออกจากโรงเรียน ── */
@@ -2862,11 +3128,10 @@ function renderProgress(rows){
 /* ── หน้า: ผู้สัมภาษณ์ ── */
 function renderStaff(rows){
   const st = staffStats(rows);
-  const codes = S.hasDur ? ['T1','T2','T3','Z2','Z3','Z4','Z6','T7','T8','T9']
-                         : ['Z2','Z3','Z4','Z6','T7','T8','T9'];
+  const codes = (S.hasDur ? ['T1','T2','T3'] : []).concat(['Z2','Z3','Z4','Z6','Z7','Z8','Z9','Z10','Z11','T7','T8','T9']);
   const counts={}; codes.forEach(c=>counts[c]=0);
-  st.list.forEach(s=>s.marks.forEach(mk=>counts[mk]++));
-  rows.forEach(r=>r.flags.forEach(f=>{ if(['T1','T2','T3','T7','T8','T9'].includes(f.code)) counts[f.code]++; }));
+  st.list.forEach(s=>s.marks.forEach(mk=>{ if(!['Z7','Z10'].includes(mk)) counts[mk]++; }));
+  rows.forEach(r=>r.flags.forEach(f=>{ if(['T1','T2','T3','T7','T8','T9','Z7','Z10'].includes(f.code)) counts[f.code]++; }));
   const sel=S.sel.staff;
   $('stCards').innerHTML = codes.map((c,i)=>{const f=FLAGS[c];
     return `<button class="flag-card ${sel===c?'selected':''}" data-flag="${c}" style="--i:${i}">
@@ -2943,7 +3208,21 @@ function renderSummary(rows){
 }
 
 /* ── หน้า: เกณฑ์ ── */
+/* เป้าหมายจำนวนตัวอย่างรายโรงเรียน — เก็บในเบราว์เซอร์นี้เท่านั้น */
+const TARGET_KEY='sab-ryg-targets';
+function loadTargets(){ try{ return JSON.parse(localStorage.getItem(TARGET_KEY)||'{}')||{}; }catch(e){ return {}; } }
+S.targets = loadTargets();
+function parseTargets(txt){ const o={};
+  String(txt||'').split(/\r?\n/).forEach(line=>{ const m=/^(.*?)[\t,;]\s*(\d+)\s*$/.exec(line.trim()); if(m && m[1].trim()) o[m[1].trim()]=+m[2]; });
+  return o; }
+function renderTargets(){
+  const schools=[...new Set(S.rows.map(r=>r.school).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'th'));
+  const cur=S.targets||{};
+  const names=[...new Set(schools.concat(Object.keys(cur)))];
+  $('setTargets').value = names.map(n=>`${n}\t${cur[n]!=null?cur[n]:''}`).join('\n');
+}
 function renderSettings(){
+  if ($('setTargets') && document.activeElement!==$('setTargets')) renderTargets();
   $('setTable').innerHTML = `<table><thead><tr><th class="num">ข้อ</th><th>ช่วงเวลา</th>
     <th class="num">เพดานนาที/วัน</th><th class="num">วัน/สัปดาห์สูงสุด</th><th>ที่มาของเกณฑ์</th></tr></thead><tbody>${
     PA_ITEMS.map((it,i)=>`<tr><td class="num">${it.n}</td><td>${esc(it.label)}</td>
@@ -2955,21 +3234,77 @@ function renderSettings(){
       <td class="num" style="width:120px"><input type="number" step="any" data-misc="${k}" value="${v.v}" style="width:88px;text-align:right;border:1px solid var(--line);border-radius:6px;padding:3px 6px"></td></tr>`).join('')
     }</tbody></table></div>`;
 }
-const CEIL_NOTE = {
- 1:'ช่วงตื่นนอนถึงออกจากบ้าน', 2:'ระยะทางบ้าน–โรงเรียนโดยทั่วไป', 3:'ช่วงถึงโรงเรียนถึงเข้าแถว',
- 4:'ช่วงเข้าแถวปกติไม่เกินครึ่งชั่วโมง', 5:'คาบเรียนเดียว', 6:'พักย่อยตามตารางโรงเรียน',
- 7:'พักกลางวันปกติ 50–60 นาที', 8:'ช่วงเลิกเรียนถึงกลับบ้าน', 9:'สมมาตรกับข้อ 2',
- 10:'ช่วงเย็นถึงเข้านอน', 11:'หนึ่งคาบพลศึกษา · หลักสูตร สพฐ. 1–2 คาบ/สัปดาห์',
- 12:'คาบคู่ลูกเสือ · ปกติ 1 วัน/สัปดาห์', 13:'คาบคู่วิชาการงาน', 14:'กิจกรรมชมรมหลังเลิกเรียน',
- 15:'คลาสเรียนพิเศษกีฬา · ถามวันหยุดด้วย', 16:'งานพิเศษ · ถามวันหยุดด้วย', 17:'ทั้งวันหยุด'
-};
+const CEIL_NOTE = (()=>{ const o={}; for(let n=1;n<=17;n++) o[n]='ตาราง Validation Rules ทีม M&E · เกณฑ์แจ้งเตือน ไม่ใช่เกณฑ์ตัดข้อมูล';
+  o[15]=o[16]='ตาราง Validation Rules ทีม M&E · นับวันรวมทั้งสัปดาห์ (1–7)'; o[17]='ตาราง Validation Rules ทีม M&E · เสาร์–อาทิตย์ (1–2 วัน)'; return o; })();
 
 /* ── ส่งออก CSV ── */
+/* รายการปัญหาสำหรับ Supervisor (ตามข้อเสนอ DEDS ข้อ 6.3) */
+const Q_OF_PAGE = {reg:'A (ข้อมูลทั่วไป)', finger:'A9', paw:'ข้อ 1–17', pah:'ข้อ 15–17', tutor:'ข้อ 18', screen:'ข้อ 19',
+  sat:'ข้อ 20', well:'สิ่งแวดล้อมโรงเรียน', na:'F (โซเดียม)', verify:'สถานะการตรวจ', staff:'ผู้สัมภาษณ์'};
+function qidOf(f){
+  const fl=FLAGS[f.code]||{};
+  if (/^S(6|7|8|9|19|20)$/.test(f.code)) return 'J01–J02';
+  if (f.item!=null) return 'ข้อ '+f.item;
+  const m=/^(20\.\d)/.exec(f.detail||''); if (m) return 'ข้อ '+m[1];
+  return Q_OF_PAGE[fl.page]||'';
+}
+function expectOf(f){
+  const it = f.item!=null ? PA_ITEMS.find(x=>x.n===f.item) : null;
+  switch(f.code){
+    case 'P4': return it?`≤ ${it.ceil} นาที/วัน`:'';
+    case 'P5': return it?`1–${it.maxDays} วัน`:'';
+    case 'P20': return 'วันเป็นจำนวนเต็มไม่ติดลบ · นาที 0–1,440';
+    case 'P21': return 'มากกว่า 0 เมื่อตอบ "มี"';
+    case 'P1': case 'P22': return 'ว่าง เมื่อตอบ "ไม่มี"';
+    case 'H1': return `${MISC.fingerMinMm.v}–${MISC.fingerMaxMm.v} มม.`;
+    case 'H3': return `มีครั้งที่ 3 เมื่อสองครั้งแรกต่าง > ${MISC.fingerRetestMm.v} มม.`;
+    case 'H6': return `${MISC.ratioMin.v}–${MISC.ratioMax.v}`;
+    case 'H7': return `ต่างกัน ≤ ${MISC.lrDiffMm.v} มม.`;
+    case 'S6': return `${MISC.sleepMinH.v}–${MISC.sleepMaxH.v} ชั่วโมง`;
+    case 'S13': return `≤ ${MISC.tutorWdHrMax.v} ชม. (จ.–ศ.) · ≤ ${MISC.tutorWeHrMax.v} ชม. (ส.–อา.)`;
+    case 'S3': return `≤ ${MISC.screenWarnWd.v} ชม./วัน`;
+    case 'S4': return `≤ ${MISC.screenWarnWe.v} ชม./วัน`;
+    case 'S2': return `≤ ${MISC.screenCrit.v} ชม./วัน`;
+    case 'S15': return 'นาที 0–59';
+    case 'S19': return 'ว่าง เมื่ออายุ 10 ปีขึ้นไป';
+    case 'S20': return 'มีเวลาเข้านอนและตื่นนอน (อายุ 5–9 ปี)';
+    case 'I4': return '5–17 ปี';
+    case 'I5': return 'ต่างจากอายุตามวันเกิดไม่เกิน 1 ปี';
+    case 'Q4': return 'ชุด 6–9 ปี (F01/F05/F06) หรือ 10–14 ปี (F02/F03/F08/F09) ตามอายุ';
+    case 'X2': case 'X11': return 'ไม่มีคะแนน';
+    case 'X10': return 'ไม่มีเหตุผล เมื่อเคยเข้าร่วม';
+    default: return '';
+  }
+}
+function exportIssues(){
+  if (typeof XLSX==='undefined'){ alert('ไม่พบตัวสร้างไฟล์ Excel'); return; }
+  const rows = filtered();
+  const head = ['Case ID','Student','School','Grade','Interviewer ID','Date','Question ID','Recorded Value','Expected Value',
+    'Error Type','Error Code','Error Description','Severity','Fix Window','What to do','Status','Corrected Value','Remark','Verified by','Updated Date'];
+  const out=[head];
+  rows.forEach(r=>visFlags(r).forEach(f=>{const fl=FLAGS[f.code]||{};
+    out.push([r.id, r.name, r.school, r.grade, r.staff, dTH(r.dateKey)+' '+hhmm(r.dt), qidOf(f), f.detail||'', expectOf(f),
+      DIM_EN[DIM_OF[f.code]]||'', f.code, fl.name||'', `${SEV_EN[fl.sev]||''} (${SEV_TH[fl.sev]||''})`, FIX_TH[fl.fix]||'', fl.act||'',
+      S.hasVerify ? stageOf(r.stage).name : 'รอตรวจสอบ', '', '', '', '']);}));
+  const ws = XLSX.utils.aoa_to_sheet(out);
+  ws['!cols'] = [8,22,26,8,14,16,12,40,26,13,8,36,20,18,40,18,16,24,14,14].map(w=>({wch:w}));
+  ws['!autofilter'] = {ref: XLSX.utils.encode_range({s:{r:0,c:0},e:{r:out.length-1,c:head.length-1}})};
+  /* ชีตสรุป 4 มิติ */
+  const st=dimStat(rows);
+  const sum=[['มิติ','เคสทั้งหมด','ผ่าน','ไม่ผ่าน','ร้อยละผ่าน','Critical','Major','Warning']].concat(
+    Object.keys(DIM_TH).map(d=>[`${DIM_EN[d]} · ${DIM_TH[d]}`, st[d].n, st[d].n-st[d].fail, st[d].fail,
+      st[d].pass==null?'':+st[d].pass.toFixed(1), st[d].bySev.crit, st[d].bySev.warn, st[d].bySev.watch]));
+  const ws2 = XLSX.utils.aoa_to_sheet(sum); ws2['!cols']=[{wch:30},{wch:11},{wch:8},{wch:8},{wch:11},{wch:9},{wch:8},{wch:9}];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Error List');
+  XLSX.utils.book_append_sheet(wb, ws2, 'สรุป 4 มิติ');
+  XLSX.writeFile(wb, `รายการปัญหาคุณภาพข้อมูล_ระยอง_${new Date().toISOString().slice(0,10)}.xlsx`);
+}
 function exportCSV(){
-  const rows = filtered().filter(r=>r.flags.length);
+  const rows = filtered().filter(r=>visFlags(r).length);
   const head = ['เคส','วันที่','เวลาส่ง','โรงเรียน','ระดับชั้น','ชื่อนักเรียน','อายุ','ผู้สัมภาษณ์','รหัสสัญญาณ','ระดับ','แก้เมื่อไร','ชื่อสัญญาณ','รายละเอียด','ควรทำอย่างไร'];
   const out=[head];
-  rows.forEach(r=>r.flags.forEach(f=>{const fl=FLAGS[f.code]||{};
+  rows.forEach(r=>visFlags(r).forEach(f=>{const fl=FLAGS[f.code]||{};
     out.push([r.id, dTH(r.dateKey), hhmm(r.dt), r.school, r.grade, r.name, r.age, r.staff,
       f.code, SEV_TH[fl.sev]||'', FIX_TH[fl.fix]||'', fl.name||'', f.detail, fl.act||'']);}));
   const csv = '\ufeff' + out.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\r\n');
@@ -3097,7 +3432,12 @@ function renderGloss(){
     ['สถานะการตรวจแบบสอบถาม', Object.keys(FLAGS).filter(c=>FLAGS[c].page==='verify')],
     ['ทีมงานสนาม',     Object.keys(FLAGS).filter(c=>FLAGS[c].page==='staff')],
   ];
-  let html = `<div class="gl-group"><h4>ระดับความสำคัญ</h4>
+  let html = `<div class="gl-group"><h4>มิติคุณภาพข้อมูล (DEDS)</h4>
+    <div class="gl-item"><span class="gk">Comp.</span><span class="gd"><b>ความครบถ้วน · Completeness</b><span>ข้อมูลที่ควรมีต้องมีครบ โดยคำนึงถึงเงื่อนไขอายุและการข้ามข้อ — ข้อที่ไม่เข้าเงื่อนไข (skip / ไม่ต้องตอบตามอายุ) ไม่ถูกนับว่าขาด</span></span></div>
+    <div class="gl-item"><span class="gk">Cons.</span><span class="gd"><b>ความสอดคล้อง · Consistency</b><span>คำตอบภายในแบบสอบถามไม่ขัดกันเอง และไม่ซ้ำกับเคสอื่น</span></span></div>
+    <div class="gl-item"><span class="gk">Acc.</span><span class="gd"><b>ความถูกต้อง · Accuracy</b><span>หน่วยวัด การวัดซ้ำ และสถานะการตรวจยืนยันโดยผู้สัมภาษณ์/Supervisor — การเทียบกับทะเบียนต้นทางยังต้องทำด้วยมือ</span></span></div>
+    <div class="gl-item"><span class="gk">Valid.</span><span class="gd"><b>ความสมเหตุสมผล · Validity</b><span>ค่าไม่เกินขอบเขตที่เป็นไปได้ เหมาะกับบริบท และรูปแบบการทำงานของผู้สัมภาษณ์ไม่ผิดปกติ</span></span></div></div>
+    <div class="gl-group"><h4>ระดับความสำคัญ</h4>
     <div class="gl-item"><span class="gk">ตรวจด่วน</span><span class="gd"><b>สีแดง</b><span>ข้อมูลขัดแย้งจนเป็นไปไม่ได้ ต้องแก้หรือเก็บเพิ่ม</span></span></div>
     <div class="gl-item"><span class="gk">ควรตรวจ</span><span class="gd"><b>สีส้ม</b><span>ผิดปกติเชิงตรรกะ ควรสอบทานกับผู้สัมภาษณ์</span></span></div>
     <div class="gl-item"><span class="gk">เฝ้าระวัง</span><span class="gd"><b>สีเหลือง</b><span>เป็นไปได้ว่าถูก แต่ควรดูประกอบสัญญาณอื่น</span></span></div></div>
@@ -3107,7 +3447,7 @@ function renderGloss(){
     <div class="gl-item"><span class="gk">สำนักงาน</span><span class="gd"><b>แก้ที่สำนักงาน</b><span>เป็นปัญหาของระบบหรือการทำความสะอาดข้อมูล</span></span></div></div>`;
   groups.forEach(([g,codes])=>{ if(!codes.length) return;
     html += `<div class="gl-group"><h4>${esc(g)}</h4>` + codes.map(c=>{const f=FLAGS[c];
-      return `<div class="gl-item"><span class="gk">${c}</span><span class="gd"><b>${esc(f.name)}</b>
+      return `<div class="gl-item"><span class="gk">${c}</span><span class="gd"><b>${esc(f.name)}</b><span class="small">${SEV_TH[f.sev]} (${SEV_EN[f.sev]}) · ${DIM_TH[DIM_OF[c]]||'–'}</span>
         <span>${esc(f.mean)}</span></span></div>`;}).join('') + '</div>';});
   html += `<div class="gl-group"><h4>ระดับชุดข้อมูล</h4>` + Object.entries(BATCH_FLAGS).map(([c,f])=>
     `<div class="gl-item"><span class="gk">${c}</span><span class="gd"><b>${esc(f.name)}</b><span>${esc(f.mean)}</span></span></div>`).join('') + '</div>';
@@ -3181,16 +3521,42 @@ function fillFilters(note){
   };
   $('fSchool').innerHTML = opt(forSchool,'school',f.school);
   $('fStaff').innerHTML  = opt(forStaff,'staff',f.staff);
+  $('fGrade').innerHTML  = opt(S.rows.filter(r=>inRange(r)&&(!f.school||r.school===f.school)&&(!f.staff||r.staff===f.staff)),'grade',f.grade);
+  $('fDim').value = f.dim||''; $('fSev').value = f.sev||'';
+  renderFilterChips();
   const el = $('filterNote');
   if (note){ el.style.display='block'; el.textContent = note; }
   else { el.style.display='none'; el.textContent=''; }
+}
+
+/* ชิปสรุปตัวกรองที่ใช้อยู่ — กด × เพื่อเอาออก */
+function renderFilterChips(){
+  const f=S.filters||{}, lab={school:'โรงเรียน',staff:'ผู้สัมภาษณ์',grade:'ชั้น'};
+  const items=[];
+  ['school','staff','grade'].forEach(k=>{ if(f[k]) items.push([k,`${lab[k]}: ${f[k]}`]); });
+  if (f.dim) items.push(['dim',`มิติ: ${DIM_EN[f.dim]}`]);
+  if (f.sev) items.push(['sev',`ระดับ: ${SEV_EN[f.sev]}`]);
+  if (f.from||f.to) items.push(['date',`วันที่: ${f.from?dTH(f.from):'…'} – ${f.to?dTH(f.to):'…'}`]);
+  $('fChips').innerHTML = items.length ? items.map(([k,t])=>`<span class="fchip" title="${esc(t)}"><span>${esc(t)}</span><button data-k="${k}" aria-label="เอาตัวกรองนี้ออก">×</button></span>`).join('')
+    : '<span class="none">แสดงข้อมูลทั้งหมด</span>';
+  const c=$('fCount'); c.hidden=!items.length; c.textContent=items.length;
+  $('fChips').querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.k, id={school:'fSchool',staff:'fStaff',grade:'fGrade',dim:'fDim',sev:'fSev'}[k];
+    if (k==='date'){ $('fFrom').value=''; $('fTo').value=''; } else $(id).value='';
+    syncFilters(); });
+}
+function togglePop(id, btn, show){
+  const el=$(id); const on = show!=null ? show : !el.classList.contains('show');
+  ['filterPop','expMenu'].forEach(x=>{ if(x!==id){ $(x).classList.remove('show'); } });
+  $('btnFilter').setAttribute('aria-expanded', id==='filterPop'&&on); $('btnExpMenu').setAttribute('aria-expanded', id==='expMenu'&&on);
+  el.classList.toggle('show', on);
 }
 
 /* อ่านค่าตัวกรอง แล้วรีเซ็ตตัวที่เข้ากันไม่ได้ */
 function syncFilters(){
   const school=$('fSchool').value, staff=$('fStaff').value,
         from=$('fFrom').value, to=$('fTo').value;
-  S.filters = {school, staff, from, to};
+  S.filters = {school, staff, from, to, grade:$('fGrade').value, dim:$('fDim').value, sev:$('fSev').value};
   let note='';
   if (school && staff){
     const ok = S.rows.some(r=>r.school===school && r.staff===staff);
@@ -3333,12 +3699,23 @@ document.addEventListener('DOMContentLoaded', ()=>{
   dz.addEventListener('drop',e=>{ if(e.dataTransfer.files.length) loadFiles(e.dataTransfer.files); });
   dz.addEventListener('click',e=>{ if(e.target.id!=='btnPick') $('file').click(); });
 
-  ['fSchool','fStaff','fFrom','fTo'].forEach(id=>$(id).onchange=syncFilters);
+  ['fSchool','fStaff','fGrade','fDim','fSev','fFrom','fTo'].forEach(id=>$(id).onchange=syncFilters);
   $('btnClearF').onclick = ()=>{
-    ['fSchool','fStaff','fFrom','fTo'].forEach(id=>$(id).value='');
+    ['fSchool','fStaff','fGrade','fDim','fSev','fFrom','fTo'].forEach(id=>$(id).value='');
     S.filters={school:'',staff:'',from:'',to:''}; fillFilters(); render();};
-  $('btnPdf').onclick = printReport;
-  $('btnExport').onclick = exportCSV;
+  $('btnPdf').onclick = ()=>{ togglePop('expMenu',null,false); printReport(); };
+  $('btnFilter').onclick = e=>{ e.stopPropagation(); togglePop('filterPop'); };
+  $('btnFilterClose').onclick = $('btnFilterDone').onclick = ()=>togglePop('filterPop',null,false);
+  $('btnExpMenu').onclick = e=>{ e.stopPropagation(); togglePop('expMenu'); };
+  document.addEventListener('click', e=>{
+    if (!e.target.closest('#filterPop') && !e.target.closest('#btnFilter')) $('filterPop').classList.remove('show');
+    if (!e.target.closest('#expMenu') && !e.target.closest('#btnExpMenu')) $('expMenu').classList.remove('show'); });
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ togglePop('filterPop',null,false); $('expMenu').classList.remove('show'); } });
+  $('btnExport').onclick = ()=>{ $('expMenu').classList.remove('show'); exportIssues(); };
+  $('btnSaveTargets').onclick = ()=>{ S.targets=parseTargets($('setTargets').value);
+    try{ localStorage.setItem(TARGET_KEY, JSON.stringify(S.targets)); }catch(e){}
+    $('targetNote').textContent=`บันทึกเป้าหมาย ${Object.keys(S.targets).length} โรงเรียนแล้ว`; render(); };
+  $('btnExportCsv').onclick = ()=>{ $('expMenu').classList.remove('show'); exportCSV(); };
   $('btnGloss').onclick = ()=>{$('drawer').classList.add('show');$('mask').classList.add('show');};
   $('btnCloseGloss').onclick = $('mask').onclick = ()=>{$('drawer').classList.remove('show');$('mask').classList.remove('show');};
 
