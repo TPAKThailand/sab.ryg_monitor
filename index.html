@@ -376,6 +376,17 @@ tbody tr.clickable:hover{box-shadow:inset 3px 0 0 var(--green)}
 .xmenu button:hover{background:#FDEFE2}
 .xmenu b{font-size:.88rem;font-weight:600}.xmenu span{font-size:.74rem;color:var(--muted)}
 @media(max-width:640px){.fpop-grid{grid-template-columns:1fr}.fchips{display:none}}
+.drill{border:1px solid #F7C9A0;background:#FFFBF7;border-radius:12px;padding:14px 16px;scroll-margin-top:16px}
+.drill-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}
+.drill-active{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.drill-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:12px}
+.drill h4{margin:0 0 6px;font-size:.88rem}
+.drill-tbl{max-height:260px;overflow:auto}
+.drill-cases{max-height:420px;overflow:auto}
+.drill tr.sel td{background:#FFEBD9}
+.drill-f{display:flex;gap:6px;align-items:baseline;margin:2px 0}
+.drill a{color:#C25A0A}
+@media(max-width:900px){.drill-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -470,6 +481,7 @@ tbody tr.clickable:hover{box-shadow:inset 3px 0 0 var(--green)}
           <div class="fpop-head"><b>ตัวกรอง</b><button class="btn ghost sm" id="btnFilterClose" aria-label="ปิด">✕</button></div>
           <div class="fpop-grid">
             <label class="fld"><span>โรงเรียน</span><select id="fSchool"><option value="">ทั้งหมด</option></select></label>
+            <label class="fld" id="fTeamWrap"><span>ทีม</span><select id="fTeam"><option value="">ทั้งหมด</option></select></label>
             <label class="fld"><span>ผู้สัมภาษณ์</span><select id="fStaff"><option value="">ทั้งหมด</option></select></label>
             <label class="fld"><span>ระดับชั้น</span><select id="fGrade"><option value="">ทั้งหมด</option></select></label>
             <label class="fld"><span>มิติคุณภาพข้อมูล</span><select id="fDim"><option value="">ทุกมิติ</option><option value="comp">Completeness · ความครบถ้วน</option><option value="cons">Consistency · ความสอดคล้อง</option><option value="acc">Accuracy · ความถูกต้อง</option><option value="valid">Validity · ความสมเหตุสมผล</option></select></label>
@@ -529,7 +541,8 @@ tbody tr.clickable:hover{box-shadow:inset 3px 0 0 var(--green)}
         <div class="grid g4" id="ovKpis"></div>
         <div class="card mt2"><div class="card-h"><h3>ผลการตรวจคุณภาพข้อมูล 4 มิติ</h3><span class="small" style="margin-left:auto">ร้อยละของเคสที่ไม่พบสัญญาณในมิตินั้น · กดการ์ดเพื่อกรองทุกหน้าตามมิติ</span></div>
           <div class="grid g4" id="ovDims"></div>
-          <div class="seg mt2" id="ovDimBy"><button data-by="school">รายโรงเรียน</button><button data-by="grade">รายชั้น</button><button data-by="staff">รายผู้สัมภาษณ์</button></div>
+          <div class="drill mt2" id="ovDimDrill" style="display:none"></div>
+          <div class="seg mt2" id="ovDimBy"><button data-by="school">รายโรงเรียน</button><button data-by="grade">รายชั้น</button><button data-by="team">รายทีม</button><button data-by="staff">รายผู้สัมภาษณ์</button></div>
           <div class="tbl-wrap mt1" id="ovDimTable"></div>
           <h4 style="margin:18px 0 6px">ความครบถ้วนของตัวแปรสำคัญ</h4>
           <p class="small" style="margin:0 0 6px">ร้อยละของเคสที่มีข้อมูลครบในแต่ละส่วน · เคสที่ไม่เข้าเงื่อนไขอายุหรือข้ามข้อตามเงื่อนไขไม่นับเป็นข้อมูลขาด</p>
@@ -648,6 +661,8 @@ tbody tr.clickable:hover{box-shadow:inset 3px 0 0 var(--green)}
         <div class="page-head"><div class="eyebrow">ทีมงานสนาม</div><h1 class="page-title">ผู้สัมภาษณ์</h1>
           <p class="page-desc">เปรียบเทียบพฤติกรรมการเก็บข้อมูลของแต่ละคนกับค่าเฉลี่ยทีม เพื่อจับ interviewer effect ตั้งแต่ต้น</p></div>
         <div class="flag-cards" id="stCards"></div><div class="flag-explain" id="stExplain"></div>
+        <div class="card mt" id="stTeamCard" style="display:none"><div class="card-h"><h3>สรุปรายทีม</h3><span class="small" style="margin-left:auto">กดแถวเพื่อกรองเฉพาะทีมนั้น · กดซ้ำเพื่อยกเลิก</span></div>
+          <div class="tbl-wrap" id="stTeam"></div></div>
         <div class="tbl-wrap mt" id="stTable"></div>
         <div class="card mt2"><div class="card-h"><h3 id="stGapHead">ระยะห่างระหว่างเคสของผู้สัมภาษณ์คนเดียวกัน</h3>
           <span class="small" id="stGapNote"></span></div>
@@ -1255,7 +1270,7 @@ function buildMap(hdr){
   const subCol = (()=>{ const i=H.findIndex(h=>/^(วันที่ส่ง|submitdate)/i.test(h)); return i>=0?i:1; })();
 
   const m = {
-    id:idCol, submit:subCol,
+    id:idCol, submit:subCol, heads:H,
     /* ผู้สัมภาษณ์และโรงเรียนถูกแตกเป็นหลายคอลัมน์ตามทีมและตามอำเภอ จึงต้องรวมค่าจากทุกคอลัมน์ */
     staffCols : all('พนักงานสัมภาษณ์'),
     schoolCols: H.map((h,i)=>/^ชื่อโรงเรียน/.test(h)?i:-1).filter(i=>i>=0),
@@ -1519,6 +1534,9 @@ function buildRows(aoa){
       ageRaw:numOf(g(m.age)),
       flags:[], pa:{}, raw
     };
+    /* ทีม: ใช้คอลัมน์ "ระบุทีม" ถ้าว่างให้ดูจากคอลัมน์ชื่อผู้สัมภาษณ์ (ทีม N) ที่มีค่า */
+    if (!rec.team){ const c=m.staffCols.find(c=>g(c)); const t=c!=null ? /\(?(ทีม\s*\S+?)\)/.exec((m.heads||[])[c]||'') : null; if (t) rec.team=t[1]; }
+    rec.team = rec.team ? rec.team.replace(/\s+/g,' ').trim() : '';
     rec.dt = parseDT(g(m.submit)); rec.dateKey = dkey(rec.dt);
     /* ระยะเวลาสัมภาษณ์ (นาที) — ใช้ interviewtime ก่อน ถ้าไม่มีจึงคำนวณจาก startdate */
     rec.dur = null;
@@ -2026,7 +2044,7 @@ function staffStats(rows){
   const map = new Map();
   for (const r of rows){
     if (!r.staff) continue;
-    if (!map.has(r.staff)) map.set(r.staff,{staff:r.staff,n:0,noCnt:0,gateCnt:0,mins:[],paWd:[],flagged:0,crit:0,schools:new Set(),gaps:[]});
+    if (!map.has(r.staff)) map.set(r.staff,{staff:r.staff,team:r.team||'',n:0,noCnt:0,gateCnt:0,mins:[],paWd:[],flagged:0,crit:0,schools:new Set(),gaps:[]});
     const s = map.get(r.staff);
     s.n++;
     PA_ITEMS.forEach(it=>{ const p=r.pa[it.n]; if(!p||p.miss||!p.gate) return;
@@ -2206,6 +2224,7 @@ function filtered(){
   return S.rows.filter(r=>
     (!f.school || r.school===f.school) &&
     (!f.staff  || r.staff===f.staff) &&
+    (!f.team   || r.team===f.team) &&
     (!f.grade  || r.grade===f.grade) &&
     (!f.from   || r.dateKey>=f.from) &&
     (!f.to     || r.dateKey<=f.to));
@@ -2521,7 +2540,7 @@ const KEYVARS = [
 ];
 function keyVarTable(rows){
   const by = S.dimBy||'school';
-  const key = {school:r=>r.school||'–', grade:r=>r.grade||'–', staff:r=>r.staff||'–'}[by];
+  const key = {school:r=>r.school||'–', team:r=>r.team||'–', grade:r=>r.grade||'–', staff:r=>r.staff||'–'}[by];
   const g=new Map(); rows.forEach(r=>{const k=key(r); if(!g.has(k)) g.set(k,[]); g.get(k).push(r);});
   const miss = (r,def)=> typeof def==='function' ? def(r) : r.flags.some(f=>def.includes(f.code));
   const cell = (rs,def)=>{ const v=(rs.length-rs.filter(r=>miss(r,def)).length)/rs.length*100;
@@ -2529,8 +2548,66 @@ function keyVarTable(rows){
   const ents=[...g.entries()].sort((a,b)=>String(a[0]).localeCompare(String(b[0]),'th'));
   if (!ents.length) return '<div class="empty-note">ไม่มีข้อมูล</div>';
   const vars = KEYVARS.filter(([n])=> n!=='ความยาวนิ้ว A9' || (S.map&&S.map.hasFinger));
-  return `<table><thead><tr><th>${{school:'โรงเรียน',grade:'ระดับชั้น',staff:'ผู้สัมภาษณ์'}[by]}</th><th class="num">เคส</th>${vars.map(([n])=>`<th class="num">${n}</th>`).join('')}</tr></thead><tbody>${
+  return `<table><thead><tr><th>${{school:'โรงเรียน',team:'ทีม',grade:'ระดับชั้น',staff:'ผู้สัมภาษณ์'}[by]}</th><th class="num">เคส</th>${vars.map(([n])=>`<th class="num">${n}</th>`).join('')}</tr></thead><tbody>${
     ents.map(([k,rs])=>`<tr><td>${esc(k)}</td><td class="num">${fmt(rs.length)}</td>${vars.map(([,d])=>cell(rs,d)).join('')}</tr>`).join('')}</tbody></table>`;
+}
+/* เจาะดูรายละเอียดเมื่อเลือกการ์ดมิติ: ข้อไหน · ผู้สัมภาษณ์คนไหน · โรงเรียนไหน · เคสไหน */
+S.drill = S.drill || {code:'', staff:'', school:''};
+function renderDimDrill(rows){
+  const box=$('ovDimDrill'), d=S.filters.dim;
+  if (!d){ box.innerHTML=''; box.style.display='none'; S.drill={code:'',staff:'',school:''}; return; }
+  box.style.display='';
+  const inDim = f => DIM_OF[f.code]===d && (!S.filters.sev || FLAGS[f.code].sev===S.filters.sev);
+  const hits = rows.map(r=>({r, fs:r.flags.filter(inDim)})).filter(x=>x.fs.length);
+  const D=S.drill;
+  const pass = x => (!D.code || x.fs.some(f=>f.code===D.code)) && (!D.staff || x.r.staff===D.staff) && (!D.school || x.r.school===D.school);
+  /* นับแบบ "ตัดตัวกรองของตัวเองออก" เพื่อให้แต่ละตารางยังเห็นตัวเลือกอื่น */
+  const passExcept = (x,k) => (k==='code' || !D.code || x.fs.some(f=>f.code===D.code)) && (k==='staff' || !D.staff || x.r.staff===D.staff) && (k==='school' || !D.school || x.r.school===D.school);
+  const byCode=new Map(), byStaff=new Map(), bySchool=new Map();
+  hits.forEach(x=>{
+    if (passExcept(x,'code')) new Set(x.fs.map(f=>f.code)).forEach(c=>byCode.set(c,(byCode.get(c)||0)+1));
+    if (passExcept(x,'staff')){ const k=x.r.staff||'–'; byStaff.set(k,(byStaff.get(k)||0)+1); }
+    if (passExcept(x,'school')){ const k=x.r.school||'–'; bySchool.set(k,(bySchool.get(k)||0)+1); }
+  });
+  const sevRank=c=>SEV_ORDER[FLAGS[c].sev];
+  const codes=[...byCode.entries()].sort((a,b)=>sevRank(b[0])-sevRank(a[0]) || b[1]-a[1]);
+  const staffs=[...byStaff.entries()].sort((a,b)=>b[1]-a[1]);
+  const schools=[...bySchool.entries()].sort((a,b)=>b[1]-a[1]);
+  const teamOf = st => (rows.find(r=>r.staff===st)||{}).team||'';
+  const qOfCode = c => { const x=hits.find(x=>x.fs.some(f=>f.code===c)); return x ? qidOf(x.fs.find(f=>f.code===c)) : ''; };
+  const list = hits.filter(pass);
+  const row = (k,v,key,label,extra='') => `<tr class="clickable${D[key]===k?' sel':''}" data-k="${key}" data-v="${esc(k)}"><td>${label}${extra}</td><td class="num">${fmt(v)}</td></tr>`;
+  const active = ['code','staff','school'].filter(k=>D[k]).map(k=>`<span class="fchip"><span>${k==='code'?esc(D.code+' '+FLAGS[D.code].name):esc(D[k])}</span><button data-clr="${k}" aria-label="เอาออก">×</button></span>`).join('');
+  box.innerHTML = `
+    <div class="drill-head"><div><b>${DIM_EN[d]} · ${DIM_TH[d]}</b> — พบข้อสงสัย ${fmt(hits.length)} เคส${S.filters.sev?` (เฉพาะระดับ ${SEV_EN[S.filters.sev]})`:''}
+      <div class="small">กดแถวในตารางเพื่อเจาะดูเฉพาะข้อ ผู้สัมภาษณ์ หรือโรงเรียนนั้น · รายชื่อเคสด้านล่างเปลี่ยนตาม</div></div>
+      <button class="btn ghost" id="drillClose">ปิด</button></div>
+    ${active?`<div class="drill-active">${active}<button class="btn ghost sm" data-clr="all">ล้างทั้งหมด</button></div>`:''}
+    ${hits.length ? `<div class="drill-grid">
+      <div><h4>ข้อที่พบ</h4><div class="tbl-wrap drill-tbl"><table><thead><tr><th>ข้อ / สัญญาณ</th><th class="num">เคส</th></tr></thead><tbody>${
+        codes.map(([c,n])=>row(c,n,'code',`<span class="chip ${FLAGS[c].sev}"><span class="code">${c}</span></span> ${esc(FLAGS[c].name)}`,`<div class="small">${esc(qOfCode(c))} · <a href="#" data-goto="${c}">เปิดหน้าตรวจ</a></div>`)).join('')}</tbody></table></div></div>
+      <div><h4>ผู้สัมภาษณ์</h4><div class="tbl-wrap drill-tbl"><table><thead><tr><th>ชื่อ</th><th class="num">เคส</th></tr></thead><tbody>${
+        staffs.map(([k,n])=>row(k,n,'staff',esc(k), teamOf(k)?`<div class="small">${esc(teamOf(k))}</div>`:'')).join('')}</tbody></table></div></div>
+      <div><h4>โรงเรียน</h4><div class="tbl-wrap drill-tbl"><table><thead><tr><th>โรงเรียน</th><th class="num">เคส</th></tr></thead><tbody>${
+        schools.map(([k,n])=>row(k,n,'school',esc(k))).join('')}</tbody></table></div></div>
+    </div>
+    <h4 class="mt2">รายชื่อเคส (${fmt(list.length)})</h4>
+    <div class="tbl-wrap drill-cases"><table><thead><tr><th class="num">เคส</th><th>นักเรียน</th><th>โรงเรียน</th><th>ผู้สัมภาษณ์</th><th>วันที่</th><th>ข้อที่สงสัย</th></tr></thead><tbody>${
+      list.sort((a,b)=>b.r.maxSev-a.r.maxSev || String(a.r.id).localeCompare(String(b.r.id),'th',{numeric:true})).map(x=>{
+        const fs = D.code ? x.fs.filter(f=>f.code===D.code) : x.fs;
+        return `<tr><td class="num">${esc(x.r.id)}</td><td>${esc(x.r.name||'–')}<div class="small">${esc(x.r.grade||'')}</div></td><td>${esc(x.r.school||'–')}</td>
+          <td>${esc(x.r.staff||'–')}${x.r.team?`<div class="small">${esc(x.r.team)}</div>`:''}</td><td class="small">${dTH(x.r.dateKey)} ${hhmm(x.r.dt)}</td>
+          <td>${fs.map(f=>`<div class="drill-f">${chip(f.code)}<span class="small">${(()=>{const q=qidOf(f), d=f.detail||''; return esc(d.startsWith(q)||d.startsWith(q.replace('ข้อ ',''))? d : (d? q+' · '+d : q));})()}</span></div>`).join('')}</td></tr>`;}).join('')
+      || '<tr><td colspan="6" class="empty-note">ไม่มีเคสตามที่เลือก</td></tr>'}</tbody></table></div>`
+    : '<div class="empty-note">ไม่พบข้อสงสัยในมิตินี้ตามตัวกรองปัจจุบัน</div>'}`;
+  box.querySelectorAll('tr[data-k]').forEach(tr=>tr.onclick=e=>{
+    if (e.target.closest('a')) return;
+    const k=tr.dataset.k, v=tr.dataset.v; S.drill[k] = (S.drill[k]===v)?'':v; renderDimDrill(filtered()); });
+  box.querySelectorAll('[data-clr]').forEach(b=>b.onclick=()=>{ const k=b.dataset.clr;
+    if (k==='all') S.drill={code:'',staff:'',school:''}; else S.drill[k]=''; renderDimDrill(filtered()); });
+  box.querySelectorAll('a[data-goto]').forEach(a=>a.onclick=e=>{ e.preventDefault(); const c=a.dataset.goto, pg=FLAGS[c].page;
+    if (S.sel && pg in S.sel) S.sel[pg]=c; gotoPage(pg); window.scrollTo(0,0); });
+  $('drillClose').onclick=()=>{ $('fDim').value=''; syncFilters(); };
 }
 function renderDims(rows){
   const st=dimStat(rows);
@@ -2543,17 +2620,20 @@ function renderDims(rows){
       <div class="dim-sev"><span class="chip crit">${fmt(x.bySev.crit)}</span><span class="chip warn">${fmt(x.bySev.warn)}</span><span class="chip watch">${fmt(x.bySev.watch)}</span></div>
     </button>`;}).join('');
   $('ovDims').querySelectorAll('[data-dim]').forEach(b=>b.onclick=()=>{
-    $('fDim').value = (S.filters.dim===b.dataset.dim)?'':b.dataset.dim; syncFilters();});
+    S.drill={code:'',staff:'',school:''};
+    $('fDim').value = (S.filters.dim===b.dataset.dim)?'':b.dataset.dim; syncFilters();
+    if (S.filters.dim) setTimeout(()=>{ const el=$('ovDimDrill'); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); },60); });
   const by = S.dimBy||'school';
-  const key = {school:r=>r.school||'–', grade:r=>r.grade||'–', staff:r=>r.staff||'–'}[by];
+  const key = {school:r=>r.school||'–', team:r=>r.team||'–', grade:r=>r.grade||'–', staff:r=>r.staff||'–'}[by];
   const g=new Map(); rows.forEach(r=>{const k=key(r); if(!g.has(k)) g.set(k,[]); g.get(k).push(r);});
   const ents=[...g.entries()].sort((a,b)=>String(a[0]).localeCompare(String(b[0]),'th'));
   const cell = v => `<td class="num" style="color:${tone(v)};font-weight:600">${v==null?'–':fmt(v,0)+'%'}</td>`;
-  $('ovDimTable').innerHTML = ents.length ? `<table><thead><tr><th>${{school:'โรงเรียน',grade:'ระดับชั้น',staff:'ผู้สัมภาษณ์'}[by]}</th><th class="num">เคส</th>
+  $('ovDimTable').innerHTML = ents.length ? `<table><thead><tr><th>${{school:'โรงเรียน',team:'ทีม',grade:'ระดับชั้น',staff:'ผู้สัมภาษณ์'}[by]}</th><th class="num">เคส</th>
     ${Object.keys(DIM_TH).map(d=>`<th class="num">${DIM_EN[d]}</th>`).join('')}<th class="num">ผ่านทุกมิติ</th></tr></thead><tbody>${
     ents.map(([k,rs])=>{const x=dimStat(rs); const all=rs.filter(r=>!visFlags(r).length).length/rs.length*100;
       return `<tr><td>${esc(k)}</td><td class="num">${fmt(rs.length)}</td>${Object.keys(DIM_TH).map(d=>cell(x[d].pass)).join('')}${cell(all)}</tr>`;}).join('')
     }</tbody></table>` : '<div class="empty-note">ไม่มีข้อมูล</div>';
+  renderDimDrill(rows);
   $('ovKeyVar').innerHTML = keyVarTable(rows);
   $('ovDimBy').querySelectorAll('button').forEach(b=>{ b.classList.toggle('active', b.dataset.by===by);
     b.onclick=()=>{ S.dimBy=b.dataset.by; renderDims(filtered()); }; });
@@ -3148,12 +3228,37 @@ function renderStaff(rows){
   $('stCards').querySelectorAll('.flag-card').forEach(b=>b.onclick=()=>{
     S.sel.staff=(S.sel.staff===b.dataset.flag)?null:b.dataset.flag; render();});
 
+  const hasTeam = rows.some(r=>r.team);
   const list = st.list.filter(s=>!sel || s.marks.includes(sel) ||
-    rows.some(r=>r.staff===s.staff && r.flags.some(f=>f.code===sel)));
-  $('stTable').innerHTML = `<table><thead><tr><th>ผู้สัมภาษณ์</th><th class="num">เคส</th>
+    rows.some(r=>r.staff===s.staff && r.flags.some(f=>f.code===sel)))
+    .sort((a,b)=>String(a.team).localeCompare(String(b.team),'th',{numeric:true}) || String(a.staff).localeCompare(String(b.staff),'th'));
+  /* สรุปรายทีม */
+  if (hasTeam){
+    const tm=new Map(); rows.forEach(r=>{const k=r.team||'ไม่ระบุทีม'; if(!tm.has(k)) tm.set(k,[]); tm.get(k).push(r);});
+    const med=a=>{ if(!a.length) return null; const b=[...a].sort((x,y)=>x-y), h=b.length>>1; return b.length%2?b[h]:(b[h-1]+b[h])/2; };
+    const ents=[...tm.entries()].sort((a,b)=>a[0].localeCompare(b[0],'th',{numeric:true}));
+    const pctC=(n,d)=>d?fmt(n/d*100,0)+'%':'–';
+    $('stTeam').innerHTML = `<table><thead><tr><th>ทีม</th><th class="num">ผู้สัมภาษณ์</th><th class="num">เคส</th><th class="num">ผ่าน (Pass)</th>
+      <th class="num">มี Critical</th>${Object.keys(DIM_TH).map(d=>`<th class="num">${DIM_EN[d]}</th>`).join('')}
+      <th class="num">${S.hasDur?'เวลาสัมภาษณ์ มัธยฐาน (น.)':'ห่างเฉลี่ย (น.)'}</th><th>ผู้สัมภาษณ์ที่มีสัญญาณ</th></tr></thead><tbody>${
+      ents.map(([k,rs])=>{ const x=dimStat(rs); const staffs=[...new Set(rs.map(r=>r.staff).filter(Boolean))];
+        const marked=st.list.filter(s=>staffs.includes(s.staff) && s.marks.length).map(s=>s.staff);
+        const pass=rs.filter(r=>!r.flags.length).length, crit=rs.filter(r=>r.maxSev===3).length;
+        const dur = S.hasDur ? med(rs.map(r=>r.dur).filter(v=>v!=null)) : (()=>{const g=rs.map(r=>r.gap).filter(v=>v!=null); return g.length?g.reduce((a,b)=>a+b,0)/g.length:null;})();
+        return `<tr class="clickable" data-team="${esc(k)}"><td><b>${esc(k)}</b></td><td class="num">${fmt(staffs.length)}</td><td class="num">${fmt(rs.length)}</td>
+          <td class="num">${fmt(pass)} <span class="small">(${pctC(pass,rs.length)})</span></td>
+          <td class="num" style="color:${crit?'var(--crit)':'inherit'}">${fmt(crit)}</td>
+          ${Object.keys(DIM_TH).map(d=>{const v=x[d].pass; return `<td class="num" style="font-weight:600;color:${v==null?'var(--faint)':v>=95?'var(--ok)':v>=85?'var(--watch)':v>=70?'var(--warn)':'var(--crit)'}">${v==null?'–':fmt(v,0)+'%'}</td>`;}).join('')}
+          <td class="num">${dur!=null?fmt(dur,1):'–'}</td>
+          <td class="small">${marked.length?marked.map(esc).join(', '):'–'}</td></tr>`;}).join('')}</tbody></table>`;
+    $('stTeam').querySelectorAll('tr[data-team]').forEach(tr=>tr.onclick=()=>{
+      const v=tr.dataset.team==='ไม่ระบุทีม'?'':tr.dataset.team; $('fTeam').value=(S.filters.team===v)?'':v; syncFilters(); });
+    $('stTeamCard').style.display='';
+  } else $('stTeamCard').style.display='none';
+  $('stTable').innerHTML = `<table><thead><tr>${hasTeam?'<th>ทีม</th>':''}<th>ผู้สัมภาษณ์</th><th class="num">เคส</th>
     <th class="num">PA เฉลี่ย (น./วัน)</th><th class="num">z</th><th class="num">"ไม่มี" (%)</th>
     <th class="num">เลข 0/5 (%)</th><th class="num">${S.hasDur?'เวลาสัมภาษณ์ มัธยฐาน (น.)':'ห่างเฉลี่ย (น.)'}</th><th class="num">พบสัญญาณ</th><th>สัญญาณ</th></tr></thead><tbody>${
-    list.map(s=>`<tr><td>${esc(s.staff)}<div class="small">${[...s.schools].join(', ')}</div></td>
+    list.map(s=>`<tr>${hasTeam?`<td>${esc(s.team||'–')}</td>`:''}<td>${esc(s.staff)}<div class="small">${[...s.schools].join(', ')}</div></td>
       <td class="num">${fmt(s.n)}</td>
       <td class="num">${fmt(s.paMean)}</td>
       <td class="num" style="color:${Math.abs(s.z)>MISC.zScore.v?'var(--warn)':'inherit'}">${s.z>0?'+':''}${fmt(s.z,2)}</td>
@@ -3173,7 +3278,7 @@ function renderStaff(rows){
   $('stGap').innerHTML = gaps.length ? `<div class="tbl-wrap" style="max-height:300px;border:0"><table><thead><tr>
     <th class="num">เคส</th><th>ผู้สัมภาษณ์</th><th>วันที่</th><th class="num">เวลาส่ง</th>
     <th class="num">${S.hasDur?'ระยะเวลาสัมภาษณ์ (นาที)':'ห่างจากเคสก่อน (นาที)'}</th></tr></thead><tbody>${
-    gaps.map(r=>`<tr><td class="num">${esc(r.id)}</td><td>${esc(r.staff)}</td><td>${dTH(r.dateKey)}</td>
+    gaps.map(r=>`<tr><td class="num">${esc(r.id)}</td><td>${esc(r.staff)}${r.team?` <span class="small">· ${esc(r.team)}</span>`:''}</td><td>${dTH(r.dateKey)}</td>
       <td class="num">${hhmm(r.dt)}</td>
       <td class="num" style="${S.hasDur
           ? (r.dur < S.durMedian*MISC.durCritPct.v/100 ? 'color:var(--crit);font-weight:600' : '')
@@ -3279,15 +3384,15 @@ function expectOf(f){
 function exportIssues(){
   if (typeof XLSX==='undefined'){ alert('ไม่พบตัวสร้างไฟล์ Excel'); return; }
   const rows = filtered();
-  const head = ['Case ID','Student','School','Grade','Interviewer ID','Date','Question ID','Recorded Value','Expected Value',
+  const head = ['Case ID','Student','School','Grade','Team','Interviewer ID','Date','Question ID','Recorded Value','Expected Value',
     'Error Type','Error Code','Error Description','Severity','Fix Window','What to do','Status','Corrected Value','Remark','Verified by','Updated Date'];
   const out=[head];
   rows.forEach(r=>visFlags(r).forEach(f=>{const fl=FLAGS[f.code]||{};
-    out.push([r.id, r.name, r.school, r.grade, r.staff, dTH(r.dateKey)+' '+hhmm(r.dt), qidOf(f), f.detail||'', expectOf(f),
+    out.push([r.id, r.name, r.school, r.grade, r.team, r.staff, dTH(r.dateKey)+' '+hhmm(r.dt), qidOf(f), f.detail||'', expectOf(f),
       DIM_EN[DIM_OF[f.code]]||'', f.code, fl.name||'', `${SEV_EN[fl.sev]||''} (${SEV_TH[fl.sev]||''})`, FIX_TH[fl.fix]||'', fl.act||'',
       S.hasVerify ? stageOf(r.stage).name : 'รอตรวจสอบ', '', '', '', '']);}));
   const ws = XLSX.utils.aoa_to_sheet(out);
-  ws['!cols'] = [8,22,26,8,14,16,12,40,26,13,8,36,20,18,40,18,16,24,14,14].map(w=>({wch:w}));
+  ws['!cols'] = [8,22,26,8,8,14,16,12,40,26,13,8,36,20,18,40,18,16,24,14,14].map(w=>({wch:w}));
   ws['!autofilter'] = {ref: XLSX.utils.encode_range({s:{r:0,c:0},e:{r:out.length-1,c:head.length-1}})};
   /* ชีตสรุป 4 มิติ */
   const st=dimStat(rows);
@@ -3509,8 +3614,11 @@ function fillFilters(note){
   if (fb) fb.style.display = (S.map && S.map.hasFinger) ? '' : 'none';
   const f = S.filters;
   const inRange = r => (!f.from || r.dateKey>=f.from) && (!f.to || r.dateKey<=f.to);
-  const forSchool = S.rows.filter(r=>inRange(r) && (!f.staff  || r.staff===f.staff));
-  const forStaff  = S.rows.filter(r=>inRange(r) && (!f.school || r.school===f.school));
+  const forSchool = S.rows.filter(r=>inRange(r) && (!f.staff  || r.staff===f.staff) && (!f.team || r.team===f.team));
+  const forStaff  = S.rows.filter(r=>inRange(r) && (!f.school || r.school===f.school) && (!f.team || r.team===f.team));
+  const forTeam   = S.rows.filter(r=>inRange(r) && (!f.school || r.school===f.school));
+  const hasTeam = S.rows.some(r=>r.team);
+  $('fTeamWrap').style.display = hasTeam ? '' : 'none';
   const opt = (list, key, cur) => {
     const m = new Map();
     list.forEach(r=>{ const v=r[key]; if(v) m.set(v,(m.get(v)||0)+1); });
@@ -3521,6 +3629,7 @@ function fillFilters(note){
   };
   $('fSchool').innerHTML = opt(forSchool,'school',f.school);
   $('fStaff').innerHTML  = opt(forStaff,'staff',f.staff);
+  $('fTeam').innerHTML   = opt(forTeam,'team',f.team);
   $('fGrade').innerHTML  = opt(S.rows.filter(r=>inRange(r)&&(!f.school||r.school===f.school)&&(!f.staff||r.staff===f.staff)),'grade',f.grade);
   $('fDim').value = f.dim||''; $('fSev').value = f.sev||'';
   renderFilterChips();
@@ -3531,9 +3640,9 @@ function fillFilters(note){
 
 /* ชิปสรุปตัวกรองที่ใช้อยู่ — กด × เพื่อเอาออก */
 function renderFilterChips(){
-  const f=S.filters||{}, lab={school:'โรงเรียน',staff:'ผู้สัมภาษณ์',grade:'ชั้น'};
+  const f=S.filters||{}, lab={school:'โรงเรียน',team:'ทีม',staff:'ผู้สัมภาษณ์',grade:'ชั้น'};
   const items=[];
-  ['school','staff','grade'].forEach(k=>{ if(f[k]) items.push([k,`${lab[k]}: ${f[k]}`]); });
+  ['school','team','staff','grade'].forEach(k=>{ if(f[k]) items.push([k,`${lab[k]}: ${f[k]}`]); });
   if (f.dim) items.push(['dim',`มิติ: ${DIM_EN[f.dim]}`]);
   if (f.sev) items.push(['sev',`ระดับ: ${SEV_EN[f.sev]}`]);
   if (f.from||f.to) items.push(['date',`วันที่: ${f.from?dTH(f.from):'…'} – ${f.to?dTH(f.to):'…'}`]);
@@ -3541,7 +3650,7 @@ function renderFilterChips(){
     : '<span class="none">แสดงข้อมูลทั้งหมด</span>';
   const c=$('fCount'); c.hidden=!items.length; c.textContent=items.length;
   $('fChips').querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{
-    const k=b.dataset.k, id={school:'fSchool',staff:'fStaff',grade:'fGrade',dim:'fDim',sev:'fSev'}[k];
+    const k=b.dataset.k, id={school:'fSchool',team:'fTeam',staff:'fStaff',grade:'fGrade',dim:'fDim',sev:'fSev'}[k];
     if (k==='date'){ $('fFrom').value=''; $('fTo').value=''; } else $(id).value='';
     syncFilters(); });
 }
@@ -3556,7 +3665,8 @@ function togglePop(id, btn, show){
 function syncFilters(){
   const school=$('fSchool').value, staff=$('fStaff').value,
         from=$('fFrom').value, to=$('fTo').value;
-  S.filters = {school, staff, from, to, grade:$('fGrade').value, dim:$('fDim').value, sev:$('fSev').value};
+  if ($('fTeam').value && staff && !S.rows.some(r=>r.staff===staff && r.team===$('fTeam').value)) { $('fStaff').value=''; }
+  S.filters = {school, staff:$('fStaff').value, from, to, team:$('fTeam').value, grade:$('fGrade').value, dim:$('fDim').value, sev:$('fSev').value};
   let note='';
   if (school && staff){
     const ok = S.rows.some(r=>r.school===school && r.staff===staff);
@@ -3699,9 +3809,9 @@ document.addEventListener('DOMContentLoaded', ()=>{
   dz.addEventListener('drop',e=>{ if(e.dataTransfer.files.length) loadFiles(e.dataTransfer.files); });
   dz.addEventListener('click',e=>{ if(e.target.id!=='btnPick') $('file').click(); });
 
-  ['fSchool','fStaff','fGrade','fDim','fSev','fFrom','fTo'].forEach(id=>$(id).onchange=syncFilters);
+  ['fSchool','fTeam','fStaff','fGrade','fDim','fSev','fFrom','fTo'].forEach(id=>$(id).onchange=syncFilters);
   $('btnClearF').onclick = ()=>{
-    ['fSchool','fStaff','fGrade','fDim','fSev','fFrom','fTo'].forEach(id=>$(id).value='');
+    ['fSchool','fTeam','fStaff','fGrade','fDim','fSev','fFrom','fTo'].forEach(id=>$(id).value='');
     S.filters={school:'',staff:'',from:'',to:''}; fillFilters(); render();};
   $('btnPdf').onclick = ()=>{ togglePop('expMenu',null,false); printReport(); };
   $('btnFilter').onclick = e=>{ e.stopPropagation(); togglePop('filterPop'); };
